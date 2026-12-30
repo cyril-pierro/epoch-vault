@@ -1,0 +1,15 @@
+node_modules
+dist
+dist-ssr
+.env
+.env.local
+.env.*.local
+.hardhat
+artifacts
+cache
+coverage
+.vite
+*.log
+.DS_Store
+!src/lib/
+!src/lib/**
