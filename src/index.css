@@ -1,0 +1,130 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply min-h-screen bg-ink-950 font-sans text-slate-100 antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  button,
+  a,
+  input,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background: rgba(232, 121, 249, 0.3);
+    color: #ffffff;
+  }
+
+  input[type='datetime-local'] {
+    color-scheme: dark;
+  }
+
+  input[type='datetime-local']::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    filter: invert(0.92);
+    opacity: 0.65;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+
+  .glass-panel {
+    @apply relative rounded-[2rem] border border-white/[0.09] bg-white/[0.035] shadow-card backdrop-blur-xl;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.24em] text-fuchsia-200/75;
+  }
+
+  .field-label {
+    @apply mb-2 flex items-center justify-between gap-3 text-sm font-medium text-slate-200;
+  }
+
+  .field-input {
+    @apply w-full rounded-2xl border border-white/[0.09] bg-white/[0.035] px-4 py-3.5 text-[15px] text-white outline-none transition duration-200 placeholder:text-slate-500 focus:border-fuchsia-300/60 focus:bg-white/[0.055] focus:ring-4 focus:ring-fuchsia-400/10;
+  }
+
+  .field-input-error {
+    @apply border-rose-400/60 focus:border-rose-400/70 focus:ring-rose-400/10;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-500 via-fuchsia-500 to-rose-400 px-5 py-3.5 text-sm font-semibold text-white shadow-[0_18px_45px_-18px_rgba(232,121,249,0.9)] transition duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_22px_55px_-18px_rgba(232,121,249,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-300 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 active:translate-y-0 disabled:pointer-events-none disabled:opacity-50 disabled:saturate-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl border border-white/[0.12] bg-white/[0.04] px-5 py-3.5 text-sm font-semibold text-slate-100 transition duration-200 hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.075] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-300/80 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 active:translate-y-0 disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .icon-button {
+    @apply inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.09] bg-white/[0.04] text-slate-300 transition hover:border-white/20 hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-300/80 disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .text-gradient-gold {
+    @apply bg-gradient-to-b from-white via-amber-50 to-amber-200 bg-clip-text text-transparent;
+  }
+
+  .text-gradient-hero {
+    @apply bg-gradient-to-r from-fuchsia-200 via-rose-100 to-amber-200 bg-clip-text text-transparent;
+  }
+
+  .skeleton {
+    @apply rounded-2xl bg-white/[0.05];
+    background-image: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.075) 50%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 2.4s linear infinite;
+  }
+}
+
+@media (min-width: 768px) {
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #05030f;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid #05030f;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.24);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
