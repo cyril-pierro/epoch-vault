@@ -65,9 +65,9 @@ export function parseDateTimeLocalToUnixSeconds(value: string): number | null {
   return Math.floor(milliseconds / 1000);
 }
 
-/** Default picker value: January 1, 2027 at 00:00:00 in the visitor's local timezone. */
-export function createDefaultUnlockInput(): string {
-  return toDateTimeLocalValue(new Date(2027, 0, 1, 0, 0, 0));
+/** Default picker value: January 1 two years after the current year, at local midnight. */
+export function createDefaultUnlockInput(now: Date = new Date()): string {
+  return toDateTimeLocalValue(new Date(now.getFullYear() + 2, 0, 1, 0, 0, 0));
 }
 
 /** Picker value for the demo lock: 60 seconds from `nowMs`. */

@@ -87,7 +87,7 @@ Argon2id ──► key-encryption key ──► wraps random data-encryption key
 3. **Open**: after the unlock timestamp, the creator opens the capsule on-chain and recovers any stake.
 4. **Decrypt**: the creator re-enters the passphrase to decrypt the message locally.
 
-The default unlock picker value is **January 1, 2027 at 00:00 local time** in the visitor's browser timezone. The form displays both local and UTC previews, while the page countdown targets **January 1, 2027 at 00:00 UTC**.
+The default unlock picker value is **January 1 two years after the current year at 00:00 local time** in the visitor's browser timezone. The form displays both local and UTC previews, while the page countdown targets **January 1, 2027 at 00:00 UTC**.
 
 ## Privacy model
 

@@ -90,8 +90,13 @@ describe('datetime-local helpers', () => {
     expect(parseDateTimeLocalToUnixSeconds('not-a-date')).toBeNull();
   });
 
-  it('defaults the picker to January 1, 2027 at local midnight', () => {
-    expect(createDefaultUnlockInput()).toBe('2027-01-01T00:00:00');
+  it('defaults the picker to January 1 two years ahead at local midnight', () => {
+    expect(createDefaultUnlockInput(new Date(2026, 11, 30, 12, 30))).toBe(
+      '2028-01-01T00:00:00',
+    );
+    expect(createDefaultUnlockInput(new Date(2027, 0, 1, 0, 0))).toBe(
+      '2029-01-01T00:00:00',
+    );
   });
 
   it('builds a demo lock exactly 60 seconds after the supplied time', () => {
