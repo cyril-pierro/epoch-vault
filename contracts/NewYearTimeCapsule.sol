@@ -3,31 +3,39 @@ pragma solidity ^0.8.20;
 
 /// @title NewYearTimeCapsule
 /// @author New Year Time Capsule
-/// @notice Lets anyone seal a named message on-chain with an optional ETH stake.
+/// @notice Lets anyone seal an encrypted message on-chain with an optional ETH stake.
 ///         The creator (and only the creator) can open the capsule once its unlock
 ///         time has passed, at which point the stake is returned in the same transaction.
 /// @dev Designed for Base Sepolia (Chain ID 84532) and Remix IDE. No constructor
 ///      arguments, no owner, and no upgrade proxy: the deployment is fully trustless.
+///
+///      Encryption model:
+///      - Messages are encrypted in the browser before being sent to this contract.
+///      - This contract stores and returns ciphertext only; it never sees a passphrase.
+///      - Capsule name, creator, unlock time, stake, and opened status are public.
+///      - There is no recovery mechanism if the creator loses the passphrase.
 ///
 ///      Remix quick start:
 ///      1. Create `NewYearTimeCapsule.sol` in Remix and paste this file.
 ///      2. Compiler tab: choose Solidity 0.8.20+ (EVM version `paris` or `shanghai`).
 ///      3. Deploy & Run tab: select "Injected Provider - MetaMask", pick Base Sepolia,
 ///         deploy with value 0, then copy the deployed address into the frontend `.env`.
-///
-///      Privacy note: all data written to a public blockchain is public. The frontend
-///      hides locked messages, but the plaintext is still visible to anyone reading
-///      contract storage or transaction calldata. Do not store passwords or secrets.
 contract NewYearTimeCapsule {
     struct Capsule {
         uint256 id;
         address creator;
         string name;
-        string message;
+        bytes encryptedMessage;
         uint256 unlockTime;
         uint256 stakedAmount;
         bool isOpened;
     }
+
+    /// @notice Maximum accepted UTF-8 byte length for a capsule name.
+    uint256 public constant MAX_NAME_BYTES = 320;
+
+    /// @notice Maximum accepted byte length for the encrypted payload.
+    uint256 public constant MAX_ENCRYPTED_MESSAGE_BYTES = 16_384;
 
     /// @dev Next capsule ID to hand out. IDs start at 1 so 0 can be treated as "missing".
     uint256 private _nextCapsuleId = 1;
@@ -54,7 +62,9 @@ contract NewYearTimeCapsule {
     );
 
     error EmptyName();
-    error EmptyMessage();
+    error NameTooLong(uint256 length, uint256 maxLength);
+    error EmptyEncryptedMessage();
+    error EncryptedMessageTooLong(uint256 length, uint256 maxLength);
     error UnlockTimeNotInFuture(uint256 unlockTime, uint256 currentTime);
     error CapsuleDoesNotExist(uint256 id);
     error NotCapsuleCreator(uint256 id, address caller);
@@ -63,18 +73,26 @@ contract NewYearTimeCapsule {
     error StakeTransferFailed(address recipient, uint256 amount);
     error DirectDepositNotAllowed();
 
-    /// @notice Seal a new time capsule with an optional ETH stake.
-    /// @param _name Human-readable capsule name, visible in the dashboard while locked.
-    /// @param _message Message to reveal after the capsule is opened.
+    /// @notice Seal a new time capsule with an encrypted message and an optional ETH stake.
+    /// @param _name Human-readable capsule name. Public on-chain and visible while locked.
+    /// @param _encryptedMessage Ciphertext produced by the frontend cipher. Public on-chain.
     /// @param _unlockTime Unix timestamp (seconds) at which the capsule becomes openable.
     /// @return capsuleId The newly assigned capsule ID.
     function createCapsule(
         string calldata _name,
-        string calldata _message,
+        bytes calldata _encryptedMessage,
         uint256 _unlockTime
     ) external payable returns (uint256 capsuleId) {
-        if (bytes(_name).length == 0) revert EmptyName();
-        if (bytes(_message).length == 0) revert EmptyMessage();
+        uint256 nameLength = bytes(_name).length;
+        if (nameLength == 0) revert EmptyName();
+        if (nameLength > MAX_NAME_BYTES) revert NameTooLong(nameLength, MAX_NAME_BYTES);
+
+        uint256 ciphertextLength = _encryptedMessage.length;
+        if (ciphertextLength == 0) revert EmptyEncryptedMessage();
+        if (ciphertextLength > MAX_ENCRYPTED_MESSAGE_BYTES) {
+            revert EncryptedMessageTooLong(ciphertextLength, MAX_ENCRYPTED_MESSAGE_BYTES);
+        }
+
         if (_unlockTime <= block.timestamp) {
             revert UnlockTimeNotInFuture(_unlockTime, block.timestamp);
         }
@@ -85,7 +103,7 @@ contract NewYearTimeCapsule {
             id: capsuleId,
             creator: msg.sender,
             name: _name,
-            message: _message,
+            encryptedMessage: _encryptedMessage,
             unlockTime: _unlockTime,
             stakedAmount: msg.value,
             isOpened: false
@@ -100,6 +118,7 @@ contract NewYearTimeCapsule {
     /// @dev Follows checks-effects-interactions: `isOpened` is set before the external
     ///      call, so a re-entrant call cannot open the same capsule twice. If the ETH
     ///      transfer fails, the whole transaction (including `isOpened`) is reverted.
+    ///      Decryption happens off-chain in the frontend; this function never handles it.
     /// @param _id The capsule ID to open.
     function openCapsule(uint256 _id) external {
         Capsule storage capsule = _capsules[_id];

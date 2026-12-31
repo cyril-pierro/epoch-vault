@@ -7,6 +7,7 @@ import '@fontsource-variable/sora';
 import './index.css';
 import App from './App';
 import { wagmiConfig } from './config/wagmi';
+import { PassphraseProvider } from './context/PassphraseContext';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -22,7 +23,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <WagmiProvider config={wagmiConfig}>
       <QueryClientProvider client={queryClient}>
-        <App />
+        <PassphraseProvider>
+          <App />
+        </PassphraseProvider>
       </QueryClientProvider>
     </WagmiProvider>
   </React.StrictMode>,

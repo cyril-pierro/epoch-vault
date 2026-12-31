@@ -1,4 +1,4 @@
-import { isAddress, parseAbi, zeroAddress, type Address } from 'viem';
+import { isAddress, parseAbi, zeroAddress, type Address, type Hex } from 'viem';
 import { BASESCAN_URL } from './constants';
 
 const rawAddress = import.meta.env.VITE_CONTRACT_ADDRESS?.trim();
@@ -15,14 +15,16 @@ export const isContractConfigured = CONTRACT_ADDRESS !== zeroAddress;
  * Keeping it inline lets viem infer argument and return types for every call.
  */
 export const newYearTimeCapsuleAbi = parseAbi([
-  'function createCapsule(string _name, string _message, uint256 _unlockTime) payable returns (uint256 capsuleId)',
+  'function createCapsule(string _name, bytes _encryptedMessage, uint256 _unlockTime) payable returns (uint256 capsuleId)',
   'function openCapsule(uint256 _id)',
-  'function getUserCapsules(address _user) view returns ((uint256 id, address creator, string name, string message, uint256 unlockTime, uint256 stakedAmount, bool isOpened)[])',
-  'function getCapsule(uint256 _id) view returns ((uint256 id, address creator, string name, string message, uint256 unlockTime, uint256 stakedAmount, bool isOpened))',
+  'function getUserCapsules(address _user) view returns ((uint256 id, address creator, string name, bytes encryptedMessage, uint256 unlockTime, uint256 stakedAmount, bool isOpened)[])',
+  'function getCapsule(uint256 _id) view returns ((uint256 id, address creator, string name, bytes encryptedMessage, uint256 unlockTime, uint256 stakedAmount, bool isOpened))',
   'event CapsuleCreated(uint256 indexed id, address indexed creator, string name, uint256 unlockTime)',
   'event CapsuleOpened(uint256 indexed id, address indexed creator, uint256 stakedAmount)',
   'error EmptyName()',
-  'error EmptyMessage()',
+  'error NameTooLong(uint256 length, uint256 maxLength)',
+  'error EmptyEncryptedMessage()',
+  'error EncryptedMessageTooLong(uint256 length, uint256 maxLength)',
   'error UnlockTimeNotInFuture(uint256 unlockTime, uint256 currentTime)',
   'error CapsuleDoesNotExist(uint256 id)',
   'error NotCapsuleCreator(uint256 id, address caller)',
@@ -37,7 +39,7 @@ export interface Capsule {
   id: bigint;
   creator: Address;
   name: string;
-  message: string;
+  encryptedMessage: Hex;
   unlockTime: bigint;
   stakedAmount: bigint;
   isOpened: boolean;

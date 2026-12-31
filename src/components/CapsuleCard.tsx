@@ -1,13 +1,20 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useWaitForTransactionReceipt, useWriteContract } from 'wagmi';
 import { baseSepolia } from 'wagmi/chains';
+import { BASE_SEPOLIA_CHAIN_ID, MAX_PASSPHRASE_LENGTH } from '../config/constants';
 import {
   CONTRACT_ADDRESS,
   basescanTxUrl,
   newYearTimeCapsuleAbi,
   type Capsule,
 } from '../config/contract';
+import { usePassphrase } from '../context/PassphraseContext';
+import { downloadCapsuleReminderIcs } from '../lib/calendar';
+import {
+  decryptCapsuleMessage,
+  getPassphraseValidationError,
+} from '../lib/capsuleCrypto';
 import { getErrorMessage } from '../lib/errors';
 import { formatEth } from '../lib/format';
 import {
@@ -39,13 +46,24 @@ interface CapsuleCardProps {
 /**
  * One capsule in the dashboard.
  *
- * The message is never rendered into the DOM while the capsule is locked; locked
- * cards show blurred placeholder bars and an overlay instead. (Remember that the
- * plaintext still exists on-chain — this is interface-level hiding, not encryption.)
+ * Only ciphertext comes from the contract. Locked cards never attempt to
+ * decrypt anything; opened cards decrypt in the browser with the passphrase
+ * and keep the plaintext in tab-only memory until hidden or locked.
  */
 export function CapsuleCard({ capsule, now, canTransact, index }: CapsuleCardProps) {
   const queryClient = useQueryClient();
+  const {
+    passphrase: rememberedPassphrase,
+    decryptedMessages,
+    rememberPassphrase,
+    rememberDecryptedMessage,
+    forgetDecryptedMessage,
+  } = usePassphrase();
   const [localError, setLocalError] = useState<string | null>(null);
+  const [passphraseInput, setPassphraseInput] = useState('');
+  const [showPassphrase, setShowPassphrase] = useState(false);
+  const [decryptError, setDecryptError] = useState<string | null>(null);
+  const [isDecrypting, setIsDecrypting] = useState(false);
   const processedHashRef = useRef<string | null>(null);
 
   const {
@@ -66,9 +84,12 @@ export function CapsuleCard({ capsule, now, canTransact, index }: CapsuleCardPro
   const unlockSeconds = Math.floor(unlockMs / 1000);
   const countdown = getCountdown(unlockMs, now);
   const isTimeReached = now >= unlockMs;
+  const memoryKey = `${capsule.creator.toLowerCase()}:${capsule.id.toString()}`;
+  const decryptedMessage = decryptedMessages[memoryKey];
+  const passphraseFieldId = `capsule-passphrase-${capsule.id.toString()}`;
 
-  // `isSuccess` flips as soon as the receipt confirms, so reveal immediately
-  // rather than waiting for the dashboard query to refetch.
+  // `isSuccess` flips as soon as the receipt confirms, so reflect the open
+  // immediately rather than waiting for the dashboard query to refetch.
   const isOpened = capsule.isOpened || isSuccess;
   const hasStake = capsule.stakedAmount > 0n;
   const stakeLabel = `${formatEth(capsule.stakedAmount)} ETH`;
@@ -85,6 +106,7 @@ export function CapsuleCard({ capsule, now, canTransact, index }: CapsuleCardPro
     if (!canTransact || !isTimeReached || isOpened || busy) return;
 
     setLocalError(null);
+    setDecryptError(null);
     resetWrite();
     try {
       writeContract({
@@ -96,6 +118,60 @@ export function CapsuleCard({ capsule, now, canTransact, index }: CapsuleCardPro
       });
     } catch (error) {
       setLocalError(getErrorMessage(error));
+    }
+  }
+
+  function handleAddReminder() {
+    setLocalError(null);
+    try {
+      downloadCapsuleReminderIcs({
+        id: capsule.id,
+        name: capsule.name,
+        unlockTime: capsule.unlockTime,
+      });
+    } catch {
+      setLocalError('Could not create a calendar reminder for this capsule.');
+    }
+  }
+
+  async function handleDecrypt(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!isOpened || isDecrypting) return;
+
+    setDecryptError(null);
+    const candidate = passphraseInput || rememberedPassphrase || '';
+    if (!candidate) {
+      setDecryptError('Enter the passphrase for this capsule.');
+      return;
+    }
+
+    const passphraseError = getPassphraseValidationError(candidate);
+    if (passphraseError) {
+      setDecryptError(passphraseError);
+      return;
+    }
+
+    setIsDecrypting(true);
+    try {
+      const plaintext = await decryptCapsuleMessage(capsule.encryptedMessage, candidate, {
+        chainId: BASE_SEPOLIA_CHAIN_ID,
+        contractAddress: CONTRACT_ADDRESS,
+        creator: capsule.creator,
+        name: capsule.name,
+        unlockTime: capsule.unlockTime,
+      });
+      rememberPassphrase(candidate);
+      rememberDecryptedMessage(memoryKey, plaintext);
+      setPassphraseInput('');
+      setShowPassphrase(false);
+    } catch (error) {
+      setDecryptError(
+        error instanceof Error
+          ? error.message
+          : 'Could not decrypt this capsule. Check the passphrase and try again.',
+      );
+    } finally {
+      setIsDecrypting(false);
     }
   }
 
@@ -141,6 +217,14 @@ export function CapsuleCard({ capsule, now, canTransact, index }: CapsuleCardPro
     : isTimeReached
       ? 'via-amber-200/70'
       : 'via-fuchsia-300/50';
+
+  const openButtonLabel = isPending
+    ? 'Confirm in your wallet...'
+    : isConfirming
+      ? 'Opening on Base Sepolia...'
+      : hasStake
+        ? 'Open capsule & claim stake'
+        : 'Open capsule';
 
   return (
     <article
@@ -189,22 +273,54 @@ export function CapsuleCard({ capsule, now, canTransact, index }: CapsuleCardPro
 
       <div className="relative mt-5 flex-1">
         {isOpened ? (
-          <div className="relative flex h-full min-h-[180px] flex-col overflow-hidden rounded-2xl border border-emerald-300/[0.14] bg-gradient-to-br from-emerald-400/[0.06] via-black/20 to-black/25 p-5">
-            <QuoteIcon
-              className="absolute right-4 top-4 h-9 w-9 text-emerald-200/[0.12]"
-              aria-hidden="true"
-            />
-            <p className="relative whitespace-pre-wrap break-words pr-5 text-[15px] leading-7 text-slate-100">
-              {capsule.message}
-            </p>
-          </div>
+          decryptedMessage !== undefined ? (
+            <div className="relative flex h-full min-h-[180px] flex-col overflow-hidden rounded-2xl border border-emerald-300/[0.14] bg-gradient-to-br from-emerald-400/[0.06] via-black/20 to-black/25 p-5 pb-10">
+              <div className="relative flex items-center justify-between gap-3">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-200/75">
+                  Decrypted locally
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    forgetDecryptedMessage(memoryKey);
+                    setDecryptError(null);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-full border border-emerald-300/20 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-semibold text-emerald-100 transition hover:border-emerald-200/40 hover:bg-emerald-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200/70"
+                  aria-label="Hide decrypted message"
+                >
+                  <LockIcon className="h-3 w-3" />
+                  Hide
+                </button>
+              </div>
+              <p className="relative mt-3 whitespace-pre-wrap break-words text-[15px] leading-7 text-slate-100">
+                {decryptedMessage}
+              </p>
+              <QuoteIcon
+                className="pointer-events-none absolute bottom-3 right-4 h-9 w-9 text-emerald-200/[0.12]"
+                aria-hidden="true"
+              />
+            </div>
+          ) : (
+            <div className="relative flex min-h-[198px] flex-col items-center justify-center gap-1.5 overflow-hidden rounded-2xl border border-emerald-300/[0.14] bg-gradient-to-br from-emerald-400/[0.05] via-black/20 to-black/25 p-5 text-center">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-emerald-300/25 bg-emerald-400/10 text-emerald-100">
+                <LockIcon className="h-5 w-5" />
+              </span>
+              <p className="mt-1.5 font-display text-base font-semibold text-emerald-50">
+                Message still encrypted
+              </p>
+              <p className="max-w-[260px] text-xs leading-relaxed text-slate-400">
+                The capsule is open on-chain. Enter its passphrase below to decrypt the
+                message in this browser.
+              </p>
+            </div>
+          )
         ) : (
           <div
             role="group"
             aria-label={
               isTimeReached
-                ? 'Locked message. The unlock time has passed; open the capsule to reveal it.'
-                : `Locked message. Unlocks in ${formatCompactCountdown(countdown)}.`
+                ? 'Encrypted message. The unlock time has passed; open the capsule on-chain, then decrypt it with your passphrase.'
+                : `Encrypted message. Unlocks in ${formatCompactCountdown(countdown)}.`
             }
             className="relative min-h-[198px] overflow-hidden rounded-2xl border border-white/[0.07] bg-black/25 p-5"
           >
@@ -237,8 +353,9 @@ export function CapsuleCard({ capsule, now, canTransact, index }: CapsuleCardPro
                   <p className="mt-1.5 font-display text-base font-semibold text-amber-100">
                     Ready to open
                   </p>
-                  <p className="max-w-[240px] text-xs leading-relaxed text-slate-300/80">
-                    The unlock time has passed. Open the capsule to reveal your message.
+                  <p className="max-w-[260px] text-xs leading-relaxed text-slate-300/80">
+                    The unlock time has passed. Open the capsule on-chain, then decrypt it
+                    with your passphrase.
                   </p>
                 </>
               ) : (
@@ -249,8 +366,8 @@ export function CapsuleCard({ capsule, now, canTransact, index }: CapsuleCardPro
                   <p className="font-mono text-base font-semibold tabular-nums text-white sm:text-lg">
                     {formatCompactCountdown(countdown)}
                   </p>
-                  <p className="max-w-[250px] text-[11px] leading-relaxed text-slate-400">
-                    Sealed until {unlockLabelWithSeconds}.
+                  <p className="max-w-[260px] text-[11px] leading-relaxed text-slate-400">
+                    Encrypted on-chain · sealed until {unlockLabelWithSeconds}.
                   </p>
                 </>
               )}
@@ -261,30 +378,122 @@ export function CapsuleCard({ capsule, now, canTransact, index }: CapsuleCardPro
 
       <footer className="relative mt-5">
         {isOpened ? (
-          <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-300/15 bg-emerald-400/[0.07] px-4 py-3">
-            <CheckCircleIcon className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
-            <div className="min-w-0 text-[13px] leading-relaxed">
-              <p className="font-medium text-emerald-100">Capsule opened</p>
-              <p className="mt-0.5 text-xs text-emerald-50/65">
-                {hasStake
-                  ? `${stakeLabel} returned to your wallet in the same transaction.`
-                  : 'No stake was attached. Your message is now revealed.'}
-              </p>
-              {isSuccess && hash && (
-                <a
-                  href={basescanTxUrl(hash)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-emerald-100 underline decoration-emerald-300/40 underline-offset-4 transition hover:text-white"
+          <>
+            {decryptedMessage === undefined && (
+              <form onSubmit={handleDecrypt} noValidate className="space-y-3">
+                <div>
+                  <div className="field-label">
+                    <label htmlFor={passphraseFieldId}>Passphrase to decrypt</label>
+                    <button
+                      type="button"
+                      onClick={() => setShowPassphrase((visible) => !visible)}
+                      aria-label={showPassphrase ? 'Hide passphrase' : 'Show passphrase'}
+                      aria-pressed={showPassphrase}
+                      className="rounded-lg text-[11px] font-semibold text-fuchsia-200 underline decoration-fuchsia-300/40 underline-offset-4 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-300/80"
+                    >
+                      {showPassphrase ? 'Hide' : 'Show'}
+                    </button>
+                  </div>
+                  <input
+                    id={passphraseFieldId}
+                    name={`capsulePassphrase-${capsule.id.toString()}`}
+                    type={showPassphrase ? 'text' : 'password'}
+                    value={passphraseInput}
+                    onChange={(event) => {
+                      setPassphraseInput(event.target.value);
+                      setDecryptError(null);
+                    }}
+                    placeholder={
+                      rememberedPassphrase
+                        ? 'Leave blank to use the remembered passphrase'
+                        : 'Enter the capsule passphrase'
+                    }
+                    maxLength={MAX_PASSPHRASE_LENGTH}
+                    autoComplete="off"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    className={`field-input ${decryptError ? 'field-input-error' : ''}`}
+                    aria-invalid={Boolean(decryptError)}
+                    aria-describedby={`capsule-passphrase-helper-${capsule.id.toString()}`}
+                  />
+                  <p
+                    id={`capsule-passphrase-helper-${capsule.id.toString()}`}
+                    className="mt-2 text-[11px] leading-relaxed text-slate-500"
+                  >
+                    {rememberedPassphrase
+                      ? 'A passphrase is remembered for this tab. Leave blank to try it, or type a different one.'
+                      : 'Decryption happens in your browser. The passphrase is never sent anywhere.'}
+                  </p>
+                  {decryptError && (
+                    <div
+                      role="alert"
+                      className="mt-2.5 flex items-start gap-2 rounded-xl border border-rose-400/25 bg-rose-500/10 px-3.5 py-2.5 text-xs leading-relaxed text-rose-100"
+                    >
+                      <AlertTriangleIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-300" />
+                      <span>{decryptError}</span>
+                    </div>
+                  )}
+                </div>
+                <button
+                  type="submit"
+                  disabled={isDecrypting}
+                  className="btn-primary w-full"
                 >
-                  View transaction
-                  <ArrowUpRightIcon className="h-3 w-3" />
-                </a>
-              )}
+                  {isDecrypting ? (
+                    <SpinnerIcon className="h-4 w-4" />
+                  ) : (
+                    <KeyIcon className="h-4 w-4" />
+                  )}
+                  {isDecrypting ? 'Decrypting in your browser...' : 'Decrypt message'}
+                </button>
+                <p className="text-center text-[11px] leading-relaxed text-slate-500">
+                  A wrong passphrase will not decrypt this capsule. There is no recovery if
+                  it is lost.
+                </p>
+              </form>
+            )}
+
+            <div
+              className={`${
+                decryptedMessage === undefined ? 'mt-4' : ''
+              } flex items-start gap-2.5 rounded-2xl border border-emerald-300/15 bg-emerald-400/[0.07] px-4 py-3`}
+            >
+              <CheckCircleIcon className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
+              <div className="min-w-0 text-[13px] leading-relaxed">
+                <p className="font-medium text-emerald-100">Capsule opened</p>
+                <p className="mt-0.5 text-xs text-emerald-50/65">
+                  {hasStake
+                    ? `${stakeLabel} returned to your wallet in the same transaction.`
+                    : 'No stake was attached.'}
+                </p>
+                {isSuccess && hash && (
+                  <a
+                    href={basescanTxUrl(hash)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-emerald-100 underline decoration-emerald-300/40 underline-offset-4 transition hover:text-white"
+                  >
+                    View transaction
+                    <ArrowUpRightIcon className="h-3 w-3" />
+                  </a>
+                )}
+              </div>
             </div>
-          </div>
+          </>
         ) : (
           <>
+            {!isTimeReached && (
+              <button
+                type="button"
+                onClick={handleAddReminder}
+                className="btn-secondary mb-2.5 w-full py-3 text-xs"
+              >
+                <CalendarIcon className="h-3.5 w-3.5" />
+                Add unlock reminder to calendar
+              </button>
+            )}
+
             <button
               type="button"
               onClick={handleOpen}
@@ -302,19 +511,15 @@ export function CapsuleCard({ capsule, now, canTransact, index }: CapsuleCardPro
               ) : (
                 <LockIcon className="h-4 w-4" />
               )}
-              {isPending
-                ? 'Confirm in your wallet...'
-                : isConfirming
-                  ? 'Opening on Base Sepolia...'
-                  : 'Unlock & Claim Stake'}
+              {isTimeReached ? openButtonLabel : 'Locked until unlock time'}
             </button>
 
             <p className="mt-2.5 text-center text-[11px] leading-relaxed text-slate-500">
               {isTimeReached
                 ? hasStake
-                  ? `Opens the capsule and returns ${stakeLabel} to your wallet.`
-                  : 'No stake attached — opening simply reveals your message.'
-                : `Unlocks in ${formatCompactCountdown(countdown)}.`}
+                  ? `Opens the capsule and returns ${stakeLabel}. Decryption still needs your passphrase.`
+                  : 'No stake attached — opening enables decryption with your passphrase.'
+                : `Unlocks in ${formatCompactCountdown(countdown)}. Reminder exports only public capsule details.`}
             </p>
 
             {isConfirming && hash && (

@@ -7,7 +7,10 @@ import {
 
 const REVERT_MESSAGES: Record<string, string> = {
   EmptyName: 'The capsule name cannot be empty.',
-  EmptyMessage: 'The message cannot be empty.',
+  NameTooLong: 'That capsule name is too long. Shorten it and try again.',
+  EmptyEncryptedMessage: 'The encrypted capsule payload is missing. Please try again.',
+  EncryptedMessageTooLong:
+    'That encrypted message is too large to store on-chain. Shorten it and try again.',
   UnlockTimeNotInFuture:
     'That unlock time has already passed on-chain. Pick a later time and try again.',
   CapsuleDoesNotExist: 'That capsule does not exist.',
@@ -36,7 +39,7 @@ export function getErrorMessage(error: unknown): string {
 
     const insufficientFunds = error.walk((cause) => cause instanceof InsufficientFundsError);
     if (insufficientFunds) {
-      return 'Insufficient Base Sepolia ETH to cover the stake plus gas.';
+      return 'Insufficient Base Sepolia ETH to cover the stake plus gas. Use the free faucet links to top up your test wallet.';
     }
 
     const details = `${error.shortMessage ?? ''} ${error.message ?? ''}`;

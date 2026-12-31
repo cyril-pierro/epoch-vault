@@ -9,6 +9,38 @@ export const NEW_YEAR_TARGET_SECONDS = Math.floor(NEW_YEAR_TARGET_MS / 1000);
 export const MAX_NAME_LENGTH = 80;
 export const MAX_MESSAGE_LENGTH = 2000;
 
+/** On-chain limits from NewYearTimeCapsule, measured in UTF-8 bytes. */
+export const MAX_CAPSULE_NAME_BYTES = 320;
+export const MAX_ENCRYPTED_MESSAGE_BYTES = 16_384;
+
+/** Passphrase rules for capsules encrypted in the browser. */
+export const MIN_PASSPHRASE_LENGTH = 12;
+export const MAX_PASSPHRASE_LENGTH = 128;
+
+/** Base Sepolia faucet links for topping up test ETH. */
+export const FAUCET_LINKS = [
+  {
+    label: 'Coinbase Developer Platform',
+    url: 'https://portal.cdp.coinbase.com/products/faucet',
+    note: 'Sign in with Coinbase and request Base Sepolia ETH.',
+  },
+  {
+    label: 'Chainstack',
+    url: 'https://faucet.chainstack.com/base-sepolia-faucet',
+    note: 'Free Base Sepolia faucet with a short cooldown.',
+  },
+  {
+    label: 'thirdweb',
+    url: 'https://thirdweb.com/base-sepolia-testnet',
+    note: 'Connect a wallet and claim test ETH from the faucet.',
+  },
+  {
+    label: 'Alchemy',
+    url: 'https://www.alchemy.com/faucets/base-sepolia',
+    note: 'Daily Base Sepolia ETH for Alchemy accounts.',
+  },
+] as const;
+
 /**
  * The contract only requires `unlockTime > block.timestamp`. The UI asks for a
  * small buffer so a transaction that takes a few seconds to confirm cannot

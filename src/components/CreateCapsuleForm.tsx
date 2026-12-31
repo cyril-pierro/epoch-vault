@@ -12,6 +12,8 @@ import {
   DEMO_LOCK_SECONDS,
   MAX_MESSAGE_LENGTH,
   MAX_NAME_LENGTH,
+  MAX_PASSPHRASE_LENGTH,
+  MIN_PASSPHRASE_LENGTH,
   QUICK_STAKE_AMOUNTS,
 } from '../config/constants';
 import {
@@ -20,6 +22,12 @@ import {
   isContractConfigured,
   newYearTimeCapsuleAbi,
 } from '../config/contract';
+import { usePassphrase } from '../context/PassphraseContext';
+import {
+  encryptCapsuleMessage,
+  getPassphraseStrength,
+  getPassphraseValidationError,
+} from '../lib/capsuleCrypto';
 import { getErrorMessage } from '../lib/errors';
 import {
   createDefaultUnlockInput,
@@ -38,6 +46,7 @@ import {
   CheckCircleIcon,
   EthereumIcon,
   InfoIcon,
+  LockIcon,
   SpinnerIcon,
   WalletIcon,
   XIcon,
@@ -46,6 +55,11 @@ import {
 interface CreateCapsuleFormProps {
   onRequestConnect: () => void;
 }
+
+type CreateFieldErrors = CapsuleDraftErrors & {
+  passphrase?: string;
+  confirmPassphrase?: string;
+};
 
 interface FieldErrorProps {
   id: string;
@@ -63,19 +77,25 @@ function FieldError({ id, message }: FieldErrorProps) {
 }
 
 export function CreateCapsuleForm({ onRequestConnect }: CreateCapsuleFormProps) {
-  const { isConnected, chainId } = useAccount();
+  const { address, isConnected, chainId } = useAccount();
   const { switchChainAsync, isPending: isSwitchingNetwork } = useSwitchChain();
+  const { rememberPassphrase } = usePassphrase();
   const queryClient = useQueryClient();
 
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
+  const [passphrase, setPassphrase] = useState('');
+  const [confirmPassphrase, setConfirmPassphrase] = useState('');
+  const [showPassphrase, setShowPassphrase] = useState(false);
   const [unlockInput, setUnlockInput] = useState(createDefaultUnlockInput);
   const [stake, setStake] = useState('');
   const [demoMode, setDemoMode] = useState(false);
-  const [errors, setErrors] = useState<CapsuleDraftErrors>({});
+  const [errors, setErrors] = useState<CreateFieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [isEncrypting, setIsEncrypting] = useState(false);
   const processedHashRef = useRef<string | null>(null);
+  const pendingPassphraseRef = useRef<string | null>(null);
 
   const {
     writeContract,
@@ -92,8 +112,23 @@ export function CreateCapsuleForm({ onRequestConnect }: CreateCapsuleFormProps) 
   } = useWaitForTransactionReceipt({ hash, chainId: baseSepolia.id });
 
   const isCorrectNetwork = chainId === BASE_SEPOLIA_CHAIN_ID;
-  const isBusy = isPending || isConfirming || isSwitchingNetwork;
+  const isBusy = isPending || isConfirming || isSwitchingNetwork || isEncrypting;
   const needsNetworkSwitch = isConnected && !isCorrectNetwork;
+  const strength = useMemo(() => getPassphraseStrength(passphrase), [passphrase]);
+  const strengthTone =
+    strength.score === 0
+      ? 'text-rose-300'
+      : strength.score === 1
+        ? 'text-amber-200'
+        : strength.score === 2
+          ? 'text-fuchsia-200'
+          : 'text-emerald-200';
+  const strengthBar =
+    strength.score === 1
+      ? 'bg-amber-300/80'
+      : strength.score === 2
+        ? 'bg-fuchsia-300/80'
+        : 'bg-emerald-300/80';
 
   const unlockPreview = useMemo(() => {
     const timestamp = parseDateTimeLocalToUnixSeconds(unlockInput);
@@ -109,8 +144,15 @@ export function CreateCapsuleForm({ onRequestConnect }: CreateCapsuleFormProps) 
     if (!isSuccess || !hash || processedHashRef.current === hash) return;
     processedHashRef.current = hash;
 
+    const usedPassphrase = pendingPassphraseRef.current;
+    pendingPassphraseRef.current = null;
+    if (usedPassphrase) rememberPassphrase(usedPassphrase);
+
     setName('');
     setMessage('');
+    setPassphrase('');
+    setConfirmPassphrase('');
+    setShowPassphrase(false);
     setStake('');
     setUnlockInput(createDefaultUnlockInput());
     setDemoMode(false);
@@ -119,9 +161,13 @@ export function CreateCapsuleForm({ onRequestConnect }: CreateCapsuleFormProps) 
     setNotice(null);
 
     void queryClient.invalidateQueries({ queryKey: ['readContract'] });
-  }, [hash, isSuccess, queryClient]);
+  }, [hash, isSuccess, queryClient, rememberPassphrase]);
 
-  function clearFieldError(field: keyof CapsuleDraftErrors) {
+  useEffect(() => {
+    if (writeError || receiptError) pendingPassphraseRef.current = null;
+  }, [writeError, receiptError]);
+
+  function clearFieldError(field: keyof CreateFieldErrors) {
     setErrors((previous) => {
       if (!previous[field]) return previous;
       const next = { ...previous };
@@ -143,12 +189,21 @@ export function CreateCapsuleForm({ onRequestConnect }: CreateCapsuleFormProps) 
     setFormError(null);
     setNotice(null);
 
-    const { errors: fieldErrors, values } = validateCapsuleDraft(
+    const { errors: draftErrors, values } = validateCapsuleDraft(
       { name, message, unlockInput, stake },
       Date.now(),
     );
-    setErrors(fieldErrors);
-    if (!values) return;
+    const passphraseErrors: CreateFieldErrors = {};
+    const passphraseError = getPassphraseValidationError(passphrase);
+    if (passphraseError) {
+      passphraseErrors.passphrase = passphraseError;
+    } else if (!confirmPassphrase) {
+      passphraseErrors.confirmPassphrase = 'Re-enter your passphrase to confirm it.';
+    } else if (confirmPassphrase !== passphrase) {
+      passphraseErrors.confirmPassphrase = 'Passphrases do not match.';
+    }
+    setErrors({ ...draftErrors, ...passphraseErrors });
+    if (!values || Object.keys(passphraseErrors).length > 0) return;
 
     if (!isContractConfigured) {
       setFormError(
@@ -157,7 +212,7 @@ export function CreateCapsuleForm({ onRequestConnect }: CreateCapsuleFormProps) 
       return;
     }
 
-    if (!isConnected) {
+    if (!isConnected || !address) {
       onRequestConnect();
       return;
     }
@@ -165,7 +220,9 @@ export function CreateCapsuleForm({ onRequestConnect }: CreateCapsuleFormProps) 
     if (!isCorrectNetwork) {
       try {
         await switchChainAsync({ chainId: baseSepolia.id });
-        setNotice('Network switched to Base Sepolia. Press "Seal my capsule" again to continue.');
+        setNotice(
+          'Network switched to Base Sepolia. Press "Encrypt & seal my capsule" again to continue.',
+        );
       } catch (error) {
         setFormError(getErrorMessage(error));
       }
@@ -173,17 +230,30 @@ export function CreateCapsuleForm({ onRequestConnect }: CreateCapsuleFormProps) 
     }
 
     resetWrite();
+    pendingPassphraseRef.current = null;
+    setIsEncrypting(true);
     try {
+      const encryptedMessage = await encryptCapsuleMessage(values.message, passphrase, {
+        chainId: BASE_SEPOLIA_CHAIN_ID,
+        contractAddress: CONTRACT_ADDRESS,
+        creator: address,
+        name: values.name,
+        unlockTime: BigInt(values.unlockTime),
+      });
+      pendingPassphraseRef.current = passphrase;
       writeContract({
         address: CONTRACT_ADDRESS,
         abi: newYearTimeCapsuleAbi,
         functionName: 'createCapsule',
-        args: [values.name, values.message, BigInt(values.unlockTime)],
+        args: [values.name, encryptedMessage, BigInt(values.unlockTime)],
         value: values.stakeWei,
         chainId: baseSepolia.id,
       });
     } catch (error) {
+      pendingPassphraseRef.current = null;
       setFormError(getErrorMessage(error));
+    } finally {
+      setIsEncrypting(false);
     }
   }
 
@@ -203,11 +273,13 @@ export function CreateCapsuleForm({ onRequestConnect }: CreateCapsuleFormProps) 
         ? 'Switching to Base Sepolia...'
         : needsNetworkSwitch
           ? 'Switch to Base Sepolia'
-          : isPending
-            ? 'Confirm in your wallet...'
-            : isConfirming
-              ? 'Sealing on Base Sepolia...'
-              : 'Seal my capsule';
+          : isEncrypting
+            ? 'Encrypting in your browser...'
+            : isPending
+              ? 'Confirm in your wallet...'
+              : isConfirming
+                ? 'Sealing on Base Sepolia...'
+                : 'Encrypt & seal my capsule';
 
   return (
     <div className="glass-panel overflow-hidden p-5 sm:p-7 lg:p-8">
@@ -225,11 +297,11 @@ export function CreateCapsuleForm({ onRequestConnect }: CreateCapsuleFormProps) 
           <div>
             <p className="eyebrow">New capsule</p>
             <h3 className="mt-2 font-display text-2xl font-semibold tracking-tight text-white sm:text-[1.7rem]">
-              Write it. Seal it. Open it in 2028.
+              Write it. Encrypt it. Open it in 2028.
             </h3>
             <p className="mt-2 max-w-lg text-sm leading-relaxed text-slate-400">
-              Your capsule name stays visible in your dashboard. The message stays hidden
-              in this interface until you open the capsule.
+              Your capsule name stays visible in your dashboard. Your message is encrypted
+              in this browser before the ciphertext is stored on-chain.
             </p>
           </div>
           <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-fuchsia-300/20 bg-gradient-to-br from-fuchsia-400/15 to-violet-500/10 text-fuchsia-100 sm:inline-flex">
@@ -297,9 +369,169 @@ export function CreateCapsuleForm({ onRequestConnect }: CreateCapsuleFormProps) 
                 errors.message ? 'field-input-error' : ''
               }`}
               aria-invalid={Boolean(errors.message)}
-              aria-describedby={errors.message ? 'capsule-message-error' : undefined}
+              aria-describedby={
+                errors.message ? 'capsule-message-error' : 'capsule-message-hint'
+              }
             />
-            <FieldError id="capsule-message-error" message={errors.message} />
+            {errors.message ? (
+              <FieldError id="capsule-message-error" message={errors.message} />
+            ) : (
+              <p
+                id="capsule-message-hint"
+                className="mt-2 text-xs leading-relaxed text-slate-500"
+              >
+                Encrypted locally with your passphrase. The chain only stores ciphertext.
+              </p>
+            )}
+          </div>
+
+          <div className="rounded-2xl border border-fuchsia-300/15 bg-fuchsia-400/[0.04] p-4 sm:p-5">
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-fuchsia-300/20 bg-fuchsia-400/10 text-fuchsia-100">
+                <LockIcon className="h-4 w-4" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <h4 className="text-sm font-semibold text-white">
+                      Encrypt it in your browser
+                    </h4>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                      Your passphrase unlocks the message locally. It is never sent to the
+                      chain or our server.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowPassphrase((visible) => !visible)}
+                    aria-label={showPassphrase ? 'Hide passphrases' : 'Show passphrases'}
+                    aria-pressed={showPassphrase}
+                    className="shrink-0 rounded-lg text-[11px] font-semibold text-fuchsia-200 underline decoration-fuchsia-300/40 underline-offset-4 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-300/80"
+                  >
+                    {showPassphrase ? 'Hide' : 'Show'}
+                  </button>
+                </div>
+
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <div className="field-label">
+                      <label htmlFor="capsule-passphrase">Passphrase</label>
+                      <span className="text-[11px] text-slate-500">
+                        {MIN_PASSPHRASE_LENGTH}–{MAX_PASSPHRASE_LENGTH} chars
+                      </span>
+                    </div>
+                    <input
+                      id="capsule-passphrase"
+                      name="capsulePassphrase"
+                      type={showPassphrase ? 'text' : 'password'}
+                      value={passphrase}
+                      onChange={(event) => {
+                        setPassphrase(event.target.value);
+                        clearFieldError('passphrase');
+                        clearFieldError('confirmPassphrase');
+                      }}
+                      maxLength={MAX_PASSPHRASE_LENGTH}
+                      placeholder="A phrase you'll remember"
+                      autoComplete="off"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      className={`field-input ${
+                        errors.passphrase ? 'field-input-error' : ''
+                      }`}
+                      aria-invalid={Boolean(errors.passphrase)}
+                      aria-describedby={
+                        errors.passphrase
+                          ? 'capsule-passphrase-hint capsule-passphrase-error'
+                          : 'capsule-passphrase-hint'
+                      }
+                    />
+
+                    {passphrase && (
+                      <div className="mt-2.5">
+                        <div className="flex items-center justify-between gap-3 text-[11px]">
+                          <span className="text-slate-500">Strength</span>
+                          <span className={`font-semibold ${strengthTone}`}>
+                            {strength.label}
+                          </span>
+                        </div>
+                        <div className="mt-1.5 grid grid-cols-3 gap-1.5" aria-hidden="true">
+                          {[1, 2, 3].map((level) => (
+                            <span
+                              key={level}
+                              className={`h-1 rounded-full ${
+                                level <= strength.score
+                                  ? strengthBar
+                                  : 'bg-white/[0.08]'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                        <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">
+                          {strength.hint}
+                        </p>
+                      </div>
+                    )}
+
+                    <p
+                      id="capsule-passphrase-hint"
+                      className="mt-2 text-[11px] leading-relaxed text-slate-500"
+                    >
+                      You need this exact passphrase to decrypt. There is no recovery.
+                    </p>
+                    <FieldError id="capsule-passphrase-error" message={errors.passphrase} />
+                  </div>
+
+                  <div>
+                    <div className="field-label">
+                      <label htmlFor="capsule-passphrase-confirm">Confirm passphrase</label>
+                    </div>
+                    <input
+                      id="capsule-passphrase-confirm"
+                      name="capsulePassphraseConfirm"
+                      type={showPassphrase ? 'text' : 'password'}
+                      value={confirmPassphrase}
+                      onChange={(event) => {
+                        setConfirmPassphrase(event.target.value);
+                        clearFieldError('confirmPassphrase');
+                      }}
+                      maxLength={MAX_PASSPHRASE_LENGTH}
+                      placeholder="Type it again"
+                      autoComplete="off"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      className={`field-input ${
+                        errors.confirmPassphrase ? 'field-input-error' : ''
+                      }`}
+                      aria-invalid={Boolean(errors.confirmPassphrase)}
+                      aria-describedby={
+                        errors.confirmPassphrase
+                          ? 'capsule-passphrase-confirm-hint capsule-passphrase-confirm-error'
+                          : 'capsule-passphrase-confirm-hint'
+                      }
+                    />
+                    <p
+                      id="capsule-passphrase-confirm-hint"
+                      className="mt-2 text-[11px] leading-relaxed text-slate-500"
+                    >
+                      Kept in memory for this tab after sealing. Lock it from My Capsules or
+                      close the tab to clear it.
+                    </p>
+                    <FieldError
+                      id="capsule-passphrase-confirm-error"
+                      message={errors.confirmPassphrase}
+                    />
+                  </div>
+                </div>
+
+                <p className="mt-3.5 flex items-start gap-2 text-[11px] leading-relaxed text-slate-400">
+                  <InfoIcon className="mt-px h-3.5 w-3.5 shrink-0 text-fuchsia-200/70" />
+                  Capsule name, unlock time, stake, and open status remain public on-chain.
+                  Anyone with the passphrase can decrypt the ciphertext.
+                </p>
+              </div>
+            </div>
           </div>
 
           <div className="grid gap-6 sm:grid-cols-2 sm:gap-5">
@@ -472,9 +704,13 @@ export function CreateCapsuleForm({ onRequestConnect }: CreateCapsuleFormProps) 
               <div className="flex items-start gap-3">
                 <CheckCircleIcon className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" />
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-emerald-100">Capsule sealed on-chain.</p>
+                  <p className="font-semibold text-emerald-100">
+                    Capsule encrypted and sealed on-chain.
+                  </p>
                   <p className="mt-1 text-emerald-50/75">
-                    It is waiting for you in My Capsules, hidden until its unlock time.
+                    Ciphertext is stored on Base Sepolia. After it unlocks, open the capsule
+                    and decrypt it with your passphrase. The passphrase is remembered in
+                    this tab until you lock it or close the tab.
                   </p>
                   <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5">
                     <a
@@ -513,7 +749,7 @@ export function CreateCapsuleForm({ onRequestConnect }: CreateCapsuleFormProps) 
               disabled={!isContractConfigured || isBusy}
               className="btn-primary w-full py-4 text-[15px]"
             >
-              {isPending || isConfirming || isSwitchingNetwork ? (
+              {isPending || isConfirming || isSwitchingNetwork || isEncrypting ? (
                 <SpinnerIcon className="h-4 w-4" />
               ) : !isConnected ? (
                 <WalletIcon className="h-4 w-4" />
@@ -524,7 +760,8 @@ export function CreateCapsuleForm({ onRequestConnect }: CreateCapsuleFormProps) 
             </button>
             <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-[11px] leading-relaxed text-slate-500">
               <InfoIcon className="h-3.5 w-3.5 shrink-0" />
-              One transaction seals your capsule. No account or email required.
+              Encryption happens before your wallet opens. One transaction stores the
+              ciphertext. No account or email required.
             </p>
           </div>
         </form>

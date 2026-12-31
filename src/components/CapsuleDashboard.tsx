@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useAccount } from 'wagmi';
 import { isContractConfigured } from '../config/contract';
+import { usePassphrase } from '../context/PassphraseContext';
 import { useNow } from '../hooks/useNow';
 import { useUserCapsules } from '../hooks/useUserCapsules';
 import { getErrorMessage } from '../lib/errors';
@@ -55,6 +56,7 @@ export function CapsuleDashboard({
   onSwitchNetwork,
 }: CapsuleDashboardProps) {
   const { isConnected } = useAccount();
+  const { hasSensitiveData, lock } = usePassphrase();
   const canRead = isConnected && !isWrongNetwork && isContractConfigured;
   const now = useNow(1000, canRead);
   const { data, isLoading, isError, error, refetch, isFetching } = useUserCapsules();
@@ -113,22 +115,36 @@ export function CapsuleDashboard({
               My capsules
             </h2>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-400 sm:text-[15px]">
-              Every capsule tied to your wallet. Names stay visible; locked messages stay
-              hidden until you open them.
+              Every capsule tied to your wallet. Messages are encrypted on-chain; names,
+              unlock times, and stakes remain public.
             </p>
           </div>
 
           {canRead && (
-            <button
-              type="button"
-              onClick={() => void refetch()}
-              disabled={isFetching}
-              className="btn-secondary shrink-0 self-start px-4 py-2.5 text-xs sm:self-auto"
-              aria-label="Refresh capsules"
-            >
-              <RefreshIcon className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} />
-              {isFetching ? 'Refreshing...' : 'Refresh'}
-            </button>
+            <div className="flex shrink-0 flex-wrap items-center gap-2 self-start sm:self-auto">
+              {hasSensitiveData && (
+                <button
+                  type="button"
+                  onClick={lock}
+                  className="btn-secondary px-4 py-2.5 text-xs"
+                  aria-label="Clear the remembered passphrase and decrypted messages"
+                  title="Clear the remembered passphrase and decrypted messages from this tab"
+                >
+                  <LockIcon className="h-3.5 w-3.5" />
+                  Lock passphrases
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => void refetch()}
+                disabled={isFetching}
+                className="btn-secondary px-4 py-2.5 text-xs"
+                aria-label="Refresh capsules"
+              >
+                <RefreshIcon className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} />
+                {isFetching ? 'Refreshing...' : 'Refresh'}
+              </button>
+            </div>
           )}
         </div>
 
@@ -164,8 +180,8 @@ export function CapsuleDashboard({
               Connect to see your capsules
             </h3>
             <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-400">
-              Your capsules live on Base Sepolia and are tied to your wallet address. Connect
-              the wallet you used to create them.
+              Your capsules and their encrypted payloads live on Base Sepolia, tied to your
+              wallet address. Connect the wallet you used to create them.
             </p>
             <button type="button" onClick={onRequestConnect} className="btn-primary mt-6">
               <WalletIcon className="h-4 w-4" />
@@ -249,7 +265,7 @@ export function CapsuleDashboard({
               Your first capsule is waiting to be written
             </h3>
             <p className="relative mt-3 max-w-md text-sm leading-relaxed text-slate-400">
-              Name it, seal it, and come back when the clock catches up. You can attach a
+              Name it, encrypt it, and come back when the clock catches up. You can attach a
               testnet stake or keep it completely stake-free.
             </p>
             <a href="#create" className="btn-primary relative mt-6">
@@ -292,7 +308,8 @@ export function CapsuleDashboard({
 
             <p className="mt-6 text-center text-[11px] leading-relaxed text-slate-600">
               Unlock status follows your device clock; the smart contract enforces the final
-              timestamp on-chain. The list refreshes automatically every 15 seconds.
+              timestamp on-chain. Decryption uses your passphrase in this tab only. The list
+              refreshes automatically every 15 seconds.
             </p>
           </>
         )}
