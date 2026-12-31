@@ -28,7 +28,7 @@ export function Footer() {
             <Brand />
             <p className="mt-4 text-sm leading-relaxed text-slate-500">
               A private ritual for the turn of the year. Encrypt a message with your own
-              passphrase, anchor the ciphertext on Base Sepolia, and decrypt it when 2028
+              passphrase, anchor the ciphertext on Base Sepolia, and decrypt it when 2027
               arrives.
             </p>
             <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-[11px] text-slate-400">

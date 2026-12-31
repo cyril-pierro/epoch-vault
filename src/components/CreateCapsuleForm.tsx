@@ -297,7 +297,7 @@ export function CreateCapsuleForm({ onRequestConnect }: CreateCapsuleFormProps) 
           <div>
             <p className="eyebrow">New capsule</p>
             <h3 className="mt-2 font-display text-2xl font-semibold tracking-tight text-white sm:text-[1.7rem]">
-              Write it. Encrypt it. Open it in 2028.
+              Write it. Encrypt it. Open it in 2027.
             </h3>
             <p className="mt-2 max-w-lg text-sm leading-relaxed text-slate-400">
               Your capsule name stays visible in your dashboard. Your message is encrypted
@@ -364,7 +364,7 @@ export function CreateCapsuleForm({ onRequestConnect }: CreateCapsuleFormProps) 
               }}
               rows={5}
               maxLength={MAX_MESSAGE_LENGTH}
-              placeholder="On New Year's Day 2028, I will..."
+              placeholder="On New Year's Day 2027, I will..."
               className={`field-input min-h-[148px] resize-y leading-relaxed ${
                 errors.message ? 'field-input-error' : ''
               }`}

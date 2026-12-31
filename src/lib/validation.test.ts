@@ -11,7 +11,7 @@ import {
   type CapsuleDraft,
 } from './validation';
 
-const NOW_MS = new Date(2027, 5, 1, 12, 0, 0).getTime();
+const NOW_MS = new Date(2026, 11, 1, 12, 0, 0).getTime();
 
 function validDraft(overrides: Partial<CapsuleDraft> = {}): CapsuleDraft {
   return {
@@ -68,14 +68,14 @@ describe('validateCapsuleDraft', () => {
     expect(result.values?.stakeWei).toBe(0n);
   });
 
-  it('accepts the default January 1, 2028 unlock time', () => {
+  it('accepts the default January 1, 2027 unlock time', () => {
     const result = validateCapsuleDraft(
-      validDraft({ unlockInput: '2028-01-01T00:00:00' }),
+      validDraft({ unlockInput: '2027-01-01T00:00:00' }),
       NOW_MS,
     );
     expect(result.errors).toEqual({});
     expect(result.values?.unlockTime).toBe(
-      Math.floor(new Date(2028, 0, 1, 0, 0, 0).getTime() / 1000),
+      Math.floor(new Date(2027, 0, 1, 0, 0, 0).getTime() / 1000),
     );
   });
 

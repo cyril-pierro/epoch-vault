@@ -67,7 +67,7 @@
     <path d="M32 12c1.8 10.3 6.7 15.2 17 17-10.3 1.8-15.2 6.7-17 17-1.8-10.3-6.7-15.2-17-17 10.3-1.8 15.2-6.7 17-17Z" fill="#FFFFFF"/>
     <circle cx="46" cy="16.5" r="2.2" fill="#FFF7DE"/>
     <text x="84" y="27" fill="#F5D0FE" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" letter-spacing="4">TIME CAPSULE</text>
-    <text x="84" y="51" fill="#A78BFA" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" letter-spacing="3.2">NEW YEAR 2028</text>
+    <text x="84" y="51" fill="#A78BFA" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" letter-spacing="3.2">NEW YEAR 2027</text>
   </g>
 
   <!-- Headline and supporting copy -->
@@ -78,7 +78,7 @@
   </g>
   <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" fill="#CBD5E1">
     <text x="72" y="422">Encrypted in your browser. Locked on Base Sepolia.</text>
-    <text x="72" y="456">Open and decrypt it with your passphrase in 2028.</text>
+    <text x="72" y="456">Open and decrypt it with your passphrase in 2027.</text>
   </g>
 
   <!-- Feature pills -->
@@ -106,8 +106,8 @@
     <circle cx="1060" cy="141" r="3" fill="#F6CF7A"/>
     <text x="1069" y="146" fill="#FDF3D7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.4">LOCKED</text>
 
-    <text x="850" y="198" fill="#FFFFFF" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="27" font-weight="700" letter-spacing="-0.5">My 2028 goals</text>
-    <text x="850" y="228" fill="#94A3B8" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15">Jan 1, 2028 · 00:00 UTC</text>
+    <text x="850" y="198" fill="#FFFFFF" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="27" font-weight="700" letter-spacing="-0.5">My 2027 goals</text>
+    <text x="850" y="228" fill="#94A3B8" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15">Jan 1, 2027 · 00:00 UTC</text>
 
     <rect x="850" y="252" width="260" height="174" rx="24" fill="#05030F" stroke="#FFFFFF" stroke-opacity="0.08"/>
     <rect x="850" y="252" width="260" height="174" rx="24" fill="#E879F9" fill-opacity="0.035"/>

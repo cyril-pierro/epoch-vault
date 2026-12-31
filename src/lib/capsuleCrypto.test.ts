@@ -12,14 +12,14 @@ import {
 } from './capsuleCrypto';
 
 const PASSPHRASE = 'correct horse battery staple';
-const MESSAGE = 'On New Year’s Day 2028, I will finally learn to sail. 🚀\n\nNo excuses.';
+const MESSAGE = 'On New Year’s Day 2027, I will finally learn to sail. 🚀\n\nNo excuses.';
 
 const CONTEXT: CapsuleCryptoContext = {
   chainId: 84532,
   contractAddress: '0x1111111111111111111111111111111111111111',
   creator: '0x2222222222222222222222222222222222222222',
-  name: 'My 2028 Capsule',
-  unlockTime: 1_830_297_600n,
+  name: 'My 2027 Capsule',
+  unlockTime: 1_798_761_600n,
 };
 
 function expectCryptoError(code: string) {
@@ -118,7 +118,7 @@ describe('capsuleCrypto', () => {
         contractAddress: '0x3333333333333333333333333333333333333333',
       },
       { ...CONTEXT, creator: '0x4444444444444444444444444444444444444444' },
-      { ...CONTEXT, name: 'My 2028 Capsule ' },
+      { ...CONTEXT, name: 'My 2027 Capsule ' },
       { ...CONTEXT, unlockTime: BigInt(CONTEXT.unlockTime) + 1n },
     ];
 

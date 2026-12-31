@@ -29,7 +29,7 @@ export function Hero() {
             <span className="text-slate-600" aria-hidden="true">
               /
             </span>
-            <span className="text-fuchsia-200/90">New Year 2028</span>
+            <span className="text-fuchsia-200/90">New Year 2027</span>
           </div>
 
           <h1 className="mt-6 font-display text-[2.6rem] font-semibold leading-[1.04] tracking-[-0.045em] text-white sm:text-6xl lg:text-[4.15rem]">
@@ -40,7 +40,7 @@ export function Hero() {
           <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-slate-300/90 sm:text-lg">
             Write down the goal, prediction, or promise you want to remember. Encrypt it in
             your browser with your own passphrase, lock the ciphertext on-chain with an
-            optional testnet ETH stake, and decrypt it when 2028 arrives.
+            optional testnet ETH stake, and decrypt it when 2027 arrives.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap">
@@ -80,7 +80,7 @@ export function Hero() {
               className="pointer-events-none absolute -bottom-8 -right-2 select-none font-display text-[7rem] font-bold leading-none tracking-tighter text-white/[0.035] sm:text-[8.5rem]"
               aria-hidden="true"
             >
-              2028
+              2027
             </span>
 
             <div className="relative">
@@ -88,7 +88,7 @@ export function Hero() {
                 <div>
                   <p className="eyebrow">Countdown to</p>
                   <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-white">
-                    New Year 2028
+                    New Year 2027
                   </h2>
                 </div>
                 <span className="inline-flex items-center gap-2 rounded-full border border-amber-200/20 bg-amber-200/[0.08] px-3 py-1.5 text-[11px] font-semibold tracking-wide text-amber-100">

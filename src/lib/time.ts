@@ -65,9 +65,9 @@ export function parseDateTimeLocalToUnixSeconds(value: string): number | null {
   return Math.floor(milliseconds / 1000);
 }
 
-/** Default picker value: January 1, 2028 at 00:00:00 in the visitor's local timezone. */
+/** Default picker value: January 1, 2027 at 00:00:00 in the visitor's local timezone. */
 export function createDefaultUnlockInput(): string {
-  return toDateTimeLocalValue(new Date(2028, 0, 1, 0, 0, 0));
+  return toDateTimeLocalValue(new Date(2027, 0, 1, 0, 0, 0));
 }
 
 /** Picker value for the demo lock: 60 seconds from `nowMs`. */
@@ -75,7 +75,7 @@ export function createDemoUnlockInput(nowMs: number = Date.now()): string {
   return toDateTimeLocalValue(new Date(nowMs + DEMO_LOCK_SECONDS * 1000));
 }
 
-/** Human-friendly local date and time, e.g. "Jan 1, 2028, 00:00:00". */
+/** Human-friendly local date and time, e.g. "Jan 1, 2027, 00:00:00". */
 export function formatLocalDateTime(
   unixSeconds: number,
   options: { seconds?: boolean } = {},
@@ -92,7 +92,7 @@ export function formatLocalDateTime(
   }).format(new Date(unixSeconds * 1000));
 }
 
-/** Unambiguous UTC rendering, e.g. "2028-01-01 00:00 UTC". */
+/** Unambiguous UTC rendering, e.g. "2027-01-01 00:00 UTC". */
 export function formatUtcDateTime(unixSeconds: number): string {
   return `${new Date(unixSeconds * 1000).toISOString().slice(0, 16).replace('T', ' ')} UTC`;
 }

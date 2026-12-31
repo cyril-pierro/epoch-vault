@@ -9,7 +9,7 @@ The smart contract is Remix-ready, and the frontend is a React + Vite + Tailwind
 - **Client-side encryption**: messages are encrypted with Argon2id (via `hash-wasm`) and AES-256-GCM (WebCrypto) before any wallet transaction is built.
 - **One-click wallet connection** with MetaMask (or any injected browser wallet) and Coinbase Wallet.
 - **Automatic Base Sepolia switching** with a manual fallback banner if the wallet prompt is rejected.
-- **Live countdown** to New Year's Day 2028 at `00:00:00 UTC`.
+- **Live countdown** to New Year's Day 2027 at `00:00:00 UTC`.
 - **Capsule creation** with a name, message, passphrase + confirmation, local-time unlock picker, optional ETH stake, and a built-in **Test 1-Minute Lock**.
 - **Encrypted capsule dashboard** showing every capsule owned by the connected wallet. Names remain visible; ciphertext stays unreadable until the capsule is opened and decrypted locally.
 - **Two-step reveal**: open the capsule on-chain after its unlock time (returning any stake), then enter the passphrase to decrypt the message in the browser. Decrypted messages live in tab memory only.
@@ -131,7 +131,7 @@ Typical flow:
 2. Approve the switch to Base Sepolia if prompted. If you reject it, use the network banner or form button to switch manually.
 3. If your wallet is empty, use the **Test ETH** panel to check your Base Sepolia balance, copy your address, and open a faucet before creating a capsule.
 4. In **Create a capsule**, enter a name and message, create and confirm a passphrase (at least 12 characters), optionally click a quick stake amount, and either keep the default unlock date or click **Test 1-Minute Lock**.
-5. Click **Encrypt & seal my capsule** and confirm the transaction. Encryption runs locally first; the wallet receives only the encrypted envelope. The default picker value is January 1, 2028 at `00:00:00` in your device's local timezone; the form displays both local and UTC previews.
+5. Click **Encrypt & seal my capsule** and confirm the transaction. Encryption runs locally first; the wallet receives only the encrypted envelope. The default picker value is January 1, 2027 at `00:00:00` in your device's local timezone; the form displays both local and UTC previews.
 6. Find the capsule in **My capsules**. While locked, the card counts down and can export an `.ics` unlock reminder. Once the unlock time passes, click **Open capsule** (and claim any stake) and confirm in your wallet.
 7. After the open transaction confirms, enter the capsule passphrase in the card and click **Decrypt message**. The plaintext appears in your browser only. Use **Hide** to remove that plaintext from the card, or **Lock passphrases** to clear the remembered passphrase and all decrypted messages.
 8. For a quick test, use **Test 1-Minute Lock** and keep the tab open. After about a minute, open the capsule on-chain and decrypt it with the passphrase remembered for this tab.
@@ -225,7 +225,7 @@ npm run check
 ```
 
 - **Contract tests** cover deployment limits, capsule creation and exact ciphertext storage, empty/oversized payload validation, global ID increments, per-user isolation, creator-only opening, unlock-time boundaries, stake return, zero-stake opening, double-open protection, missing capsules, and rejection of direct ETH transfers.
-- **Frontend tests** cover Argon2id + AES-GCM round trips, random encryption output, wrong-passphrase and tamper rejection, metadata binding (chain, contract, creator, name, unlock time), malformed and hostile envelopes, passphrase validation/strength, `.ics` reminder generation and escaping, UTC countdown math, local datetime conversion, the January 1, 2028 target, compact countdown formatting, ETH formatting, stake parsing, and form validation.
+- **Frontend tests** cover Argon2id + AES-GCM round trips, random encryption output, wrong-passphrase and tamper rejection, metadata binding (chain, contract, creator, name, unlock time), malformed and hostile envelopes, passphrase validation/strength, `.ics` reminder generation and escaping, UTC countdown math, local datetime conversion, the January 1, 2027 target, compact countdown formatting, ETH formatting, stake parsing, and form validation.
 - Hardhat writes its cache and artifacts to `.hardhat/`; generated artifacts are ignored by git. The frontend does not require Hardhat to run or deploy.
 
 ## Project structure

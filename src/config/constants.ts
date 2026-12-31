@@ -1,9 +1,9 @@
 export const BASE_SEPOLIA_CHAIN_ID = 84532 as const;
 
-/** January 1, 2028 at 00:00:00 UTC, expressed in milliseconds. */
-export const NEW_YEAR_TARGET_MS = Date.UTC(2028, 0, 1, 0, 0, 0);
+/** January 1, 2027 at 00:00:00 UTC, expressed in milliseconds. */
+export const NEW_YEAR_TARGET_MS = Date.UTC(2027, 0, 1, 0, 0, 0);
 
-/** January 1, 2028 at 00:00:00 UTC, expressed in whole seconds. */
+/** January 1, 2027 at 00:00:00 UTC, expressed in whole seconds. */
 export const NEW_YEAR_TARGET_SECONDS = Math.floor(NEW_YEAR_TARGET_MS / 1000);
 
 export const MAX_NAME_LENGTH = 80;

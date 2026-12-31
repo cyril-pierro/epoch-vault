@@ -35,7 +35,7 @@ export function Brand() {
           Time Capsule
         </span>
         <span className="mt-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-fuchsia-200/65">
-          New Year 2028
+          New Year 2027
         </span>
       </span>
     </a>

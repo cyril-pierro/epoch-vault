@@ -15,7 +15,7 @@ const STEPS = [
   },
   {
     number: '03',
-    title: 'Open & decrypt in 2028',
+    title: 'Open & decrypt in 2027',
     description:
       'At the unlock time, open the capsule on-chain to recover any stake, then enter the passphrase to decrypt the message locally.',
   },

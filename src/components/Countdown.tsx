@@ -3,7 +3,7 @@ import { getNewYearCountdown, pad2 } from '../lib/time';
 import { SparklesIcon } from './Icons';
 
 /**
- * Live countdown to January 1, 2028 at 00:00:00 UTC.
+ * Live countdown to January 1, 2027 at 00:00:00 UTC.
  * The interval keeps ticking after the target passes, showing a completion state.
  */
 export function NewYearCountdown() {
@@ -18,8 +18,8 @@ export function NewYearCountdown() {
   ];
 
   const accessibleLabel = countdown.isComplete
-    ? 'Happy New Year 2028'
-    : `${countdown.days} days, ${countdown.hours} hours, ${countdown.minutes} minutes, ${countdown.seconds} seconds until January 1, 2028 UTC`;
+    ? 'Happy New Year 2027'
+    : `${countdown.days} days, ${countdown.hours} hours, ${countdown.minutes} minutes, ${countdown.seconds} seconds until January 1, 2027 UTC`;
 
   return (
     <div>
@@ -57,7 +57,7 @@ export function NewYearCountdown() {
         </span>
         <p className="text-[13px] leading-relaxed text-slate-300">
           {countdown.isComplete
-            ? 'The clock has struck. Happy New Year 2028 — time to open your capsules.'
+            ? 'The clock has struck. Happy New Year 2027 — time to open your capsules.'
             : 'One chapter closes and another begins. Every capsule becomes openable the moment the clock strikes midnight UTC.'}
         </p>
       </div>

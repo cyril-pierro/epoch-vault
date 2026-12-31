@@ -53,14 +53,14 @@ describe('getCountdown', () => {
 describe('formatCompactCountdown', () => {
   it('shows every unit from days down to seconds when needed', () => {
     const parts = getCountdown(
-      Date.UTC(2028, 0, 1) + ((2 * 24 + 3) * 3600 + 4 * 60 + 5) * 1000,
-      Date.UTC(2028, 0, 1),
+      Date.UTC(2027, 0, 1) + ((2 * 24 + 3) * 3600 + 4 * 60 + 5) * 1000,
+      Date.UTC(2027, 0, 1),
     );
     expect(formatCompactCountdown(parts)).toBe('2d 03h 04m 05s');
   });
 
   it('omits leading zero units and keeps seconds visible', () => {
-    const base = Date.UTC(2028, 0, 1);
+    const base = Date.UTC(2027, 0, 1);
     expect(formatCompactCountdown(getCountdown(base + (3 * 3600 + 4 * 60 + 5) * 1000, base))).toBe(
       '03h 04m 05s',
     );
@@ -90,8 +90,8 @@ describe('datetime-local helpers', () => {
     expect(parseDateTimeLocalToUnixSeconds('not-a-date')).toBeNull();
   });
 
-  it('defaults the picker to January 1, 2028 at local midnight', () => {
-    expect(createDefaultUnlockInput()).toBe('2028-01-01T00:00:00');
+  it('defaults the picker to January 1, 2027 at local midnight', () => {
+    expect(createDefaultUnlockInput()).toBe('2027-01-01T00:00:00');
   });
 
   it('builds a demo lock exactly 60 seconds after the supplied time', () => {
@@ -103,19 +103,19 @@ describe('datetime-local helpers', () => {
 
 describe('display and conversion helpers', () => {
   it('formats the global target in UTC', () => {
-    expect(NEW_YEAR_TARGET_SECONDS).toBe(1_830_297_600);
-    expect(formatUtcDateTime(NEW_YEAR_TARGET_SECONDS)).toBe('2028-01-01 00:00 UTC');
+    expect(NEW_YEAR_TARGET_SECONDS).toBe(1_798_761_600);
+    expect(formatUtcDateTime(NEW_YEAR_TARGET_SECONDS)).toBe('2027-01-01 00:00 UTC');
   });
 
   it('formats a local date and time with and without seconds', () => {
-    const localMidnight = Math.floor(new Date(2028, 0, 1, 0, 0, 0).getTime() / 1000);
-    expect(formatLocalDateTime(localMidnight)).toContain('2028');
+    const localMidnight = Math.floor(new Date(2027, 0, 1, 0, 0, 0).getTime() / 1000);
+    expect(formatLocalDateTime(localMidnight)).toContain('2027');
     expect(formatLocalDateTime(localMidnight)).toContain('00:00:00');
     expect(formatLocalDateTime(localMidnight, { seconds: false })).toContain('00:00');
     expect(formatLocalDateTime(localMidnight, { seconds: false })).not.toContain('00:00:00');
   });
 
-  it('counts down to January 1, 2028 UTC', () => {
+  it('counts down to January 1, 2027 UTC', () => {
     const oneMinuteBefore = NEW_YEAR_TARGET_MS - 60_000;
     const parts = getNewYearCountdown(oneMinuteBefore);
     expect(parts).toMatchObject({ minutes: 1, seconds: 0, isComplete: false });
