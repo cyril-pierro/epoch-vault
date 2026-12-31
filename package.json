@@ -1,9 +1,9 @@
 {
-  "name": "new-year-time-capsule",
+  "name": "epoch-vault",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "A private encrypted New Year time capsule dApp on Base Sepolia.",
+  "description": "EpochVault — a private encrypted time capsule dApp on Base Sepolia.",
   "engines": {
     "node": ">=22.0.0"
   },

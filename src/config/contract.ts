@@ -3,7 +3,7 @@ import { BASESCAN_URL } from './constants';
 
 const rawAddress = import.meta.env.VITE_CONTRACT_ADDRESS?.trim();
 
-/** Deployed NewYearTimeCapsule address, or the zero address when not configured. */
+/** Deployed EpochVault address, or the zero address when not configured. */
 export const CONTRACT_ADDRESS: Address =
   rawAddress && isAddress(rawAddress) ? rawAddress : zeroAddress;
 
@@ -11,10 +11,10 @@ export const CONTRACT_ADDRESS: Address =
 export const isContractConfigured = CONTRACT_ADDRESS !== zeroAddress;
 
 /**
- * Human-readable ABI for NewYearTimeCapsule.
+ * Human-readable ABI for EpochVault.
  * Keeping it inline lets viem infer argument and return types for every call.
  */
-export const newYearTimeCapsuleAbi = parseAbi([
+export const epochVaultAbi = parseAbi([
   'function createCapsule(string _name, bytes _encryptedMessage, uint256 _unlockTime) payable returns (uint256 capsuleId)',
   'function openCapsule(uint256 _id)',
   'function getUserCapsules(address _user) view returns ((uint256 id, address creator, string name, bytes encryptedMessage, uint256 unlockTime, uint256 stakedAmount, bool isOpened)[])',

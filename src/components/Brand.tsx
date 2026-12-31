@@ -27,12 +27,12 @@ export function Brand() {
     <a
       href="#top"
       className="group inline-flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-300/80"
-      aria-label="New Year Time Capsule home"
+      aria-label="EpochVault home"
     >
       <LogoMark className="h-10 w-10 transition duration-300 group-hover:scale-105" />
       <span className="hidden min-[420px]:flex min-[420px]:flex-col min-[420px]:leading-none">
         <span className="font-display text-[15px] font-semibold tracking-tight text-white">
-          Time Capsule
+          EpochVault
         </span>
         <span className="mt-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-fuchsia-200/65">
           New Year 2027

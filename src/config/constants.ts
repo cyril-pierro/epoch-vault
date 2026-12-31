@@ -9,7 +9,7 @@ export const NEW_YEAR_TARGET_SECONDS = Math.floor(NEW_YEAR_TARGET_MS / 1000);
 export const MAX_NAME_LENGTH = 80;
 export const MAX_MESSAGE_LENGTH = 2000;
 
-/** On-chain limits from NewYearTimeCapsule, measured in UTF-8 bytes. */
+/** On-chain limits from EpochVault, measured in UTF-8 bytes. */
 export const MAX_CAPSULE_NAME_BYTES = 320;
 export const MAX_ENCRYPTED_MESSAGE_BYTES = 16_384;
 

@@ -11,7 +11,7 @@ function encrypted(label) {
 
 async function deployFixture() {
   const [creator, other, stranger] = await ethers.getSigners();
-  const Factory = await ethers.getContractFactory('NewYearTimeCapsule');
+  const Factory = await ethers.getContractFactory('EpochVault');
   const contract = await Factory.deploy();
   await contract.waitForDeployment();
 
@@ -57,7 +57,7 @@ async function expectRevert(promise, expectedName) {
   }
 }
 
-describe('NewYearTimeCapsule', function () {
+describe('EpochVault', function () {
   it('deploys with no initial capsules or balance and exposes payload limits', async function () {
     const { contract, creator } = await deployFixture();
 

@@ -17,11 +17,11 @@ describe('calendar reminders', () => {
 
     expect(ics).toContain('BEGIN:VCALENDAR\r\n');
     expect(ics).toContain('VERSION:2.0\r\n');
-    expect(ics).toContain('UID:time-capsule-42@capsules.example\r\n');
+    expect(ics).toContain('UID:epochvault-42@capsules.example\r\n');
     expect(ics).toContain('DTSTAMP:20261231T120000Z\r\n');
     expect(ics).toContain('DTSTART:20270101T000000Z\r\n');
     expect(ics).toContain('DTEND:20270101T001500Z\r\n');
-    expect(ics).toContain('SUMMARY:Time capsule unlocks: My 2027 goals\r\n');
+    expect(ics).toContain('SUMMARY:EpochVault unlocks: My 2027 goals\r\n');
     expect(ics).toContain('URL:https://capsules.example/app#capsules\r\n');
     expect(ics).toContain('TRIGGER:-PT15M\r\n');
     expect(ics).toContain('END:VCALENDAR\r\n');

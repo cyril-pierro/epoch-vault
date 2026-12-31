@@ -1,6 +1,6 @@
-# New Year Time Capsule
+# EpochVault
 
-A private time capsule dApp on **Base Sepolia**. Write a message to your future self, encrypt it in your browser with a passphrase, lock the ciphertext until a date you choose, optionally attach testnet ETH as a commitment stake, and decrypt it when the clock runs out. Any stake is returned to the capsule's creator in the same transaction that opens it.
+EpochVault is a private encrypted time capsule dApp on **Base Sepolia**. Write a message to your future self, encrypt it in your browser with a passphrase, lock the ciphertext until a date you choose, optionally attach testnet ETH as a commitment stake, and decrypt it when the clock runs out. Any stake is returned to the capsule's creator in the same transaction that opens it.
 
 The smart contract is Remix-ready, and the frontend is a React + Vite + Tailwind app using Wagmi and viem.
 
@@ -70,12 +70,12 @@ With nvm installed, run `nvm use` in the project directory before installing dep
 
 The frontend needs a deployed contract address. The encrypted contract is not ABI-compatible with the earlier plaintext version, so redeploy it after pulling this branch.
 
-1. Open [Remix IDE](https://remix.ethereum.org) and create a new file named `NewYearTimeCapsule.sol` under `contracts`.
-2. Copy the entire contents of [`contracts/NewYearTimeCapsule.sol`](contracts/NewYearTimeCapsule.sol) into that file.
+1. Open [Remix IDE](https://remix.ethereum.org) and create a new file named `EpochVault.sol` under `contracts`.
+2. Copy the entire contents of [`contracts/EpochVault.sol`](contracts/EpochVault.sol) into that file.
 3. Open the **Solidity compiler** tab.
    - Select compiler version `0.8.20` or newer. `0.8.20` is what the Hardhat tests use.
    - Set **EVM Version** to `paris` if it is not already selected, and enable the optimizer if desired.
-   - Click **Compile NewYearTimeCapsule.sol** and confirm there are no errors.
+   - Click **Compile EpochVault.sol** and confirm there are no errors.
 4. Make sure your wallet is on **Base Sepolia**. If the network is missing in MetaMask, add it with these details:
 
    | Field | Value |
@@ -90,7 +90,7 @@ The frontend needs a deployed contract address. The encrypted contract is not AB
 6. Open the **Deploy & Run Transactions** tab.
    - Set **Environment** to `Injected Provider - MetaMask`.
    - Confirm the connected network is Base Sepolia with chain ID `84532`.
-   - Select the `NewYearTimeCapsule` contract.
+   - Select the `EpochVault` contract.
    - Leave the value at `0`; the constructor takes no arguments.
    - Click **Deploy**, confirm the transaction in your wallet, and wait for it to confirm.
 7. Copy the deployed contract address from the **Deployed Contracts** section in Remix or from the transaction on [BaseScan Sepolia](https://sepolia.basescan.org). The frontend also links to this explorer.
@@ -156,7 +156,7 @@ The repository includes [`vercel.json`](vercel.json) with the Vite build setting
 
 1. Push the repository to GitHub, then import it in Vercel as a Vite project. `vercel.json` provides the install, build, and output settings automatically.
 2. Add environment variables in Vercel for Production and Preview:
-   - `VITE_CONTRACT_ADDRESS`: the current encrypted `NewYearTimeCapsule` deployment on Base Sepolia.
+   - `VITE_CONTRACT_ADDRESS`: the current encrypted `EpochVault` deployment on Base Sepolia.
    - `VITE_BASE_SEPOLIA_RPC_URL` (optional): a dedicated Base Sepolia RPC endpoint.
 3. Deploy. After deployment, open the site and create a test capsule with **Test 1-Minute Lock** to verify the wallet connection, contract address, and WebAssembly encryption on the hosted domain.
 4. Optional: connect a custom domain in Vercel. Social metadata and the 1200×630 preview image are in `index.html` and `public/og-image.png`; if a scraper requires absolute URLs, update the `og:image` and `twitter:image` tags to your final domain.
@@ -167,7 +167,7 @@ If a wallet popup or relay is blocked by your browser, verify the CSP in `vercel
 
 ## Contract reference
 
-`NewYearTimeCapsule` is deployed with no constructor arguments and no owner.
+`EpochVault` is deployed with no constructor arguments and no owner.
 
 ```solidity
 struct Capsule {
@@ -232,8 +232,8 @@ npm run check
 ## Project structure
 
 ```text
-contracts/NewYearTimeCapsule.sol    Encrypted-payload smart contract
-test/NewYearTimeCapsule.test.cjs    Hardhat contract tests
+contracts/EpochVault.sol    Encrypted-payload smart contract
+test/EpochVault.test.cjs    Hardhat contract tests
 src/config/                         Chain constants, contract ABI/address, Wagmi config
 src/context/                        Tab-memory passphrase and decrypted-message state
 src/hooks/                          Wallet network guard, live clock, capsule query

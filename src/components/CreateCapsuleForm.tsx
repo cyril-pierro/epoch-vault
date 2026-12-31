@@ -20,7 +20,7 @@ import {
   CONTRACT_ADDRESS,
   basescanTxUrl,
   isContractConfigured,
-  newYearTimeCapsuleAbi,
+  epochVaultAbi,
 } from '../config/contract';
 import { usePassphrase } from '../context/PassphraseContext';
 import {
@@ -243,7 +243,7 @@ export function CreateCapsuleForm({ onRequestConnect }: CreateCapsuleFormProps) 
       pendingPassphraseRef.current = passphrase;
       writeContract({
         address: CONTRACT_ADDRESS,
-        abi: newYearTimeCapsuleAbi,
+        abi: epochVaultAbi,
         functionName: 'createCapsule',
         args: [values.name, encryptedMessage, BigInt(values.unlockTime)],
         value: values.stakeWei,

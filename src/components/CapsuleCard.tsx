@@ -6,7 +6,7 @@ import { BASE_SEPOLIA_CHAIN_ID, MAX_PASSPHRASE_LENGTH } from '../config/constant
 import {
   CONTRACT_ADDRESS,
   basescanTxUrl,
-  newYearTimeCapsuleAbi,
+  epochVaultAbi,
   type Capsule,
 } from '../config/contract';
 import { usePassphrase } from '../context/PassphraseContext';
@@ -111,7 +111,7 @@ export function CapsuleCard({ capsule, now, canTransact, index }: CapsuleCardPro
     try {
       writeContract({
         address: CONTRACT_ADDRESS,
-        abi: newYearTimeCapsuleAbi,
+        abi: epochVaultAbi,
         functionName: 'openCapsule',
         args: [capsule.id],
         chainId: baseSepolia.id,

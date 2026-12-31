@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
-/// @title NewYearTimeCapsule
-/// @author New Year Time Capsule
+/// @title EpochVault
+/// @author EpochVault
 /// @notice Lets anyone seal an encrypted message on-chain with an optional ETH stake.
 ///         The creator (and only the creator) can open the capsule once its unlock
 ///         time has passed, at which point the stake is returned in the same transaction.
@@ -16,11 +16,11 @@ pragma solidity ^0.8.20;
 ///      - There is no recovery mechanism if the creator loses the passphrase.
 ///
 ///      Remix quick start:
-///      1. Create `NewYearTimeCapsule.sol` in Remix and paste this file.
+///      1. Create `EpochVault.sol` in Remix and paste this file.
 ///      2. Compiler tab: choose Solidity 0.8.20+ (EVM version `paris` or `shanghai`).
 ///      3. Deploy & Run tab: select "Injected Provider - MetaMask", pick Base Sepolia,
 ///         deploy with value 0, then copy the deployed address into the frontend `.env`.
-contract NewYearTimeCapsule {
+contract EpochVault {
     struct Capsule {
         uint256 id;
         address creator;

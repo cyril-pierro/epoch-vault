@@ -78,7 +78,7 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col gap-3 border-t border-white/[0.06] pt-6 text-[11px] leading-relaxed text-slate-600 lg:flex-row lg:items-center lg:justify-between">
           <p>
-            New Year Time Capsule · Testnet project · No real funds · No passphrase recovery.
+            EpochVault · Testnet project · No real funds · No passphrase recovery.
           </p>
           <p className="inline-flex items-start gap-1.5">
             <InfoIcon className="mt-px h-3.5 w-3.5 shrink-0" />

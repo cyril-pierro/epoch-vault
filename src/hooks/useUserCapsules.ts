@@ -4,7 +4,7 @@ import { BASE_SEPOLIA_CHAIN_ID } from '../config/constants';
 import {
   CONTRACT_ADDRESS,
   isContractConfigured,
-  newYearTimeCapsuleAbi,
+  epochVaultAbi,
 } from '../config/contract';
 
 /**
@@ -19,7 +19,7 @@ export function useUserCapsules() {
 
   return useReadContract({
     address: CONTRACT_ADDRESS,
-    abi: newYearTimeCapsuleAbi,
+    abi: epochVaultAbi,
     functionName: 'getUserCapsules',
     args: address ? [address] : undefined,
     chainId: baseSepolia.id,

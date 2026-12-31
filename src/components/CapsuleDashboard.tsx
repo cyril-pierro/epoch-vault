@@ -158,7 +158,7 @@ export function CapsuleDashboard({
               Connect the contract first
             </h3>
             <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-400">
-              Deploy NewYearTimeCapsule on Base Sepolia, add its address as{' '}
+              Deploy EpochVault on Base Sepolia, add its address as{' '}
               <code className="font-mono text-xs text-amber-100">VITE_CONTRACT_ADDRESS</code>{' '}
               in <code className="font-mono text-xs text-amber-100">.env</code>, then restart
               the dev server.

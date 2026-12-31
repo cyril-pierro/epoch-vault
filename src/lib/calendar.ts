@@ -38,7 +38,7 @@ export function buildCapsuleReminderIcs(
     options.uidDomain ??
     (typeof window !== 'undefined' && window.location.hostname
       ? window.location.hostname
-      : 'new-year-time-capsule.local');
+      : 'epochvault.local');
   const appUrl =
     options.appUrl ??
     (typeof window !== 'undefined'
@@ -49,17 +49,17 @@ export function buildCapsuleReminderIcs(
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//New Year Time Capsule//Encrypted Capsules 1.0//EN',
+    'PRODID:-//EpochVault//Encrypted Capsules 1.0//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    `UID:time-capsule-${capsule.id.toString()}@${uidDomain}`,
+    `UID:epochvault-${capsule.id.toString()}@${uidDomain}`,
     `DTSTAMP:${formatIcsUtc(stampSeconds)}`,
     `DTSTART:${formatIcsUtc(Number(startSeconds))}`,
     `DTEND:${formatIcsUtc(Number(endSeconds))}`,
-    `SUMMARY:${escapeIcsText(`Time capsule unlocks: ${capsule.name}`)}`,
+    `SUMMARY:${escapeIcsText(`EpochVault unlocks: ${capsule.name}`)}`,
     `DESCRIPTION:${escapeIcsText(
-      'Your encrypted time capsule is ready to open on Base Sepolia. Open it on-chain, then decrypt the message with your passphrase.',
+      'Your encrypted EpochVault capsule is ready to open on Base Sepolia. Open it on-chain, then decrypt the message with your passphrase.',
     )}`,
   ];
 
@@ -69,7 +69,7 @@ export function buildCapsuleReminderIcs(
     'BEGIN:VALARM',
     'ACTION:DISPLAY',
     'TRIGGER:-PT15M',
-    'DESCRIPTION:Time capsule unlocks in 15 minutes',
+    'DESCRIPTION:EpochVault unlocks in 15 minutes',
     'END:VALARM',
     'END:VEVENT',
     'END:VCALENDAR',

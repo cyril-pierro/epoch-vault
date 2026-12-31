@@ -19,7 +19,7 @@ export const wagmiConfig = createConfig({
   connectors: [
     injected({ shimDisconnect: true }),
     coinbaseWallet({
-      appName: 'New Year Time Capsule',
+      appName: 'EpochVault',
       appLogoUrl,
       preference: 'all',
     }),

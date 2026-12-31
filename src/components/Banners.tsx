@@ -9,7 +9,7 @@ export function ConfigBanner() {
         <AlertTriangleIcon className="mt-0.5 h-4 w-4 shrink-0 text-amber-200" />
         <p>
           <span className="font-semibold text-amber-100">Contract address not configured.</span>{' '}
-          Deploy <code className="font-mono text-amber-100">NewYearTimeCapsule</code>, add{' '}
+          Deploy <code className="font-mono text-amber-100">EpochVault</code>, add{' '}
           <code className="font-mono text-amber-100">VITE_CONTRACT_ADDRESS</code> to{' '}
           <code className="font-mono text-amber-100">.env</code>, then restart the dev server.
         </p>
