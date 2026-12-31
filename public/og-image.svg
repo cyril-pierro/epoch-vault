@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#05030F"/>
+      <stop offset="0.55" stop-color="#0A061B"/>
+      <stop offset="1" stop-color="#160B2C"/>
+    </linearGradient>
+    <radialGradient id="glowPink" cx="0.5" cy="0.5" r="0.5">
+      <stop stop-color="#D946EF" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#D946EF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowAmber" cx="0.5" cy="0.5" r="0.5">
+      <stop stop-color="#F6CF7A" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#F6CF7A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowViolet" cx="0.5" cy="0.5" r="0.5">
+      <stop stop-color="#8B5CF6" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="brand" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8B5CF6"/>
+      <stop offset="0.55" stop-color="#E879F9"/>
+      <stop offset="1" stop-color="#F6CF7A"/>
+    </linearGradient>
+    <linearGradient id="headline" x1="72" y1="330" x2="560" y2="380" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F0ABFC"/>
+      <stop offset="0.5" stop-color="#FECDD3"/>
+      <stop offset="1" stop-color="#FDE68A"/>
+    </linearGradient>
+    <linearGradient id="card" x1="820" y1="95" x2="1140" y2="535" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.1"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.035"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.06"/>
+    </linearGradient>
+    <linearGradient id="cardLine" x1="860" y1="95" x2="1100" y2="95" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E879F9" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#E879F9" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#E879F9" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="lockTile" x1="930" y1="286" x2="1030" y2="378" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E879F9" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#8B5CF6" stop-opacity="0.12"/>
+    </linearGradient>
+    <clipPath id="cardClip">
+      <rect x="820" y="95" width="320" height="440" rx="36"/>
+    </clipPath>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="1040" cy="70" r="330" fill="url(#glowPink)"/>
+  <circle cx="850" cy="600" r="330" fill="url(#glowAmber)"/>
+  <circle cx="650" cy="330" r="300" fill="url(#glowViolet)"/>
+
+  <g fill="#FFFFFF">
+    <circle cx="684" cy="116" r="2" opacity="0.5"/>
+    <circle cx="742" cy="206" r="1.5" opacity="0.35"/>
+    <circle cx="610" cy="72" r="1.5" opacity="0.4"/>
+    <circle cx="1160" cy="548" r="2" opacity="0.5"/>
+    <circle cx="742" cy="560" r="1.5" opacity="0.3"/>
+    <circle cx="94" cy="552" r="1.5" opacity="0.35"/>
+    <circle cx="670" cy="398" r="1.25" opacity="0.3"/>
+  </g>
+
+  <!-- Brand lockup -->
+  <g transform="translate(72 62)">
+    <rect width="64" height="64" rx="18" fill="url(#brand)"/>
+    <path d="M32 12c1.8 10.3 6.7 15.2 17 17-10.3 1.8-15.2 6.7-17 17-1.8-10.3-6.7-15.2-17-17 10.3-1.8 15.2-6.7 17-17Z" fill="#FFFFFF"/>
+    <circle cx="46" cy="16.5" r="2.2" fill="#FFF7DE"/>
+    <text x="84" y="27" fill="#F5D0FE" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" letter-spacing="4">TIME CAPSULE</text>
+    <text x="84" y="51" fill="#A78BFA" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" letter-spacing="3.2">NEW YEAR 2028</text>
+  </g>
+
+  <!-- Headline and supporting copy -->
+  <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="700">
+    <text x="72" y="224" fill="#FFFFFF" font-size="67" letter-spacing="-2.5">Seal a private</text>
+    <text x="72" y="296" fill="#FFFFFF" font-size="67" letter-spacing="-2.5">message to your</text>
+    <text x="72" y="368" fill="url(#headline)" font-size="67" letter-spacing="-2.5">future self.</text>
+  </g>
+  <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" fill="#CBD5E1">
+    <text x="72" y="422">Encrypted in your browser. Locked on Base Sepolia.</text>
+    <text x="72" y="456">Open and decrypt it with your passphrase in 2028.</text>
+  </g>
+
+  <!-- Feature pills -->
+  <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="600">
+    <rect x="72" y="494" width="250" height="46" rx="23" fill="#E879F9" fill-opacity="0.1" stroke="#F0ABFC" stroke-opacity="0.28"/>
+    <text x="94" y="523" fill="#F5D0FE">Argon2id + AES-256-GCM</text>
+
+    <rect x="338" y="494" width="194" height="46" rx="23" fill="#F6CF7A" fill-opacity="0.09" stroke="#F6CF7A" stroke-opacity="0.26"/>
+    <text x="360" y="523" fill="#FDF3D7">Base Sepolia</text>
+
+    <rect x="548" y="494" width="248" height="46" rx="23" fill="#34D399" fill-opacity="0.08" stroke="#6EE7B7" stroke-opacity="0.24"/>
+    <text x="570" y="523" fill="#D1FAE5">No account or backend</text>
+  </g>
+
+  <!-- Capsule preview card -->
+  <g transform="rotate(3 980 315)" filter="drop-shadow(0 30px 50px rgba(0,0,0,0.45))">
+    <rect x="820" y="95" width="320" height="440" rx="36" fill="url(#card)" stroke="#FFFFFF" stroke-opacity="0.12"/>
+    <g clip-path="url(#cardClip)">
+      <rect x="820" y="95" width="320" height="2" fill="url(#cardLine)"/>
+      <circle cx="1100" cy="130" r="110" fill="#D946EF" fill-opacity="0.1"/>
+    </g>
+
+    <text x="850" y="146" fill="#94A3B8" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="2.2">TIME CAPSULE #0001</text>
+    <rect x="1044" y="128" width="70" height="26" rx="13" fill="#F6CF7A" fill-opacity="0.1" stroke="#F6CF7A" stroke-opacity="0.3"/>
+    <circle cx="1060" cy="141" r="3" fill="#F6CF7A"/>
+    <text x="1069" y="146" fill="#FDF3D7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.4">LOCKED</text>
+
+    <text x="850" y="198" fill="#FFFFFF" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="27" font-weight="700" letter-spacing="-0.5">My 2028 goals</text>
+    <text x="850" y="228" fill="#94A3B8" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15">Jan 1, 2028 · 00:00 UTC</text>
+
+    <rect x="850" y="252" width="260" height="174" rx="24" fill="#05030F" stroke="#FFFFFF" stroke-opacity="0.08"/>
+    <rect x="850" y="252" width="260" height="174" rx="24" fill="#E879F9" fill-opacity="0.035"/>
+    <rect x="920" y="284" width="120" height="64" rx="18" fill="url(#lockTile)" stroke="#E879F9" stroke-opacity="0.28"/>
+    <rect x="965" y="332" width="30" height="26" rx="8" fill="none" stroke="#F5D0FE" stroke-width="3.2"/>
+    <path d="M973 332v-8a12 12 0 0 1 24 0v8" fill="none" stroke="#F5D0FE" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="980" cy="344" r="3.2" fill="#F5D0FE"/>
+    <rect x="850" y="374" width="86" height="8" rx="4" fill="#FFFFFF" fill-opacity="0.05"/>
+    <rect x="850" y="390" width="70" height="8" rx="4" fill="#FFFFFF" fill-opacity="0.05"/>
+    <rect x="850" y="406" width="46" height="8" rx="4" fill="#FFFFFF" fill-opacity="0.05"/>
+
+    <text x="980" y="458" text-anchor="middle" fill="#F5D0FE" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="2.2">ENCRYPTED ON-CHAIN</text>
+    <text x="980" y="496" text-anchor="middle" fill="#64748B" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13">Passphrase required to decrypt</text>
+  </g>
+
+  <!-- Sparkles -->
+  <g stroke="#F5D0FE" stroke-width="3" stroke-linecap="round" opacity="0.7">
+    <path d="M770 88v18M761 97h18"/>
+    <path d="M1146 300v14M1139 307h14"/>
+    <path d="M704 548v14M697 555h14"/>
+  </g>
+</svg>

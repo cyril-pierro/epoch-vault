@@ -195,8 +195,8 @@ export function ConnectWalletModal({ open, onClose }: ConnectWalletModalProps) {
               Connect your wallet
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-400">
-              Choose a wallet to seal and open capsules on Base Sepolia. Your wallet
-              will be asked to switch networks automatically if needed.
+              Choose a wallet to create and open encrypted capsules on Base Sepolia. Your
+              wallet will be asked to switch networks automatically if needed.
             </p>
 
             <div className="mt-6 space-y-3">

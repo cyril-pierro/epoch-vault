@@ -6,6 +6,8 @@ const EXPLORE_LINKS = [
   { href: '#create', label: 'Create a capsule' },
   { href: '#how-it-works', label: 'How it works' },
   { href: '#capsules', label: 'My capsules' },
+  { href: '#faucet', label: 'Test ETH faucet' },
+  { href: '#privacy', label: 'Privacy & FAQ' },
 ];
 
 const NETWORK_LINKS = [
@@ -25,8 +27,9 @@ export function Footer() {
           <div className="max-w-sm">
             <Brand />
             <p className="mt-4 text-sm leading-relaxed text-slate-500">
-              A small, trustless ritual for the turn of the year. Write a message now,
-              lock it on Base Sepolia, and open it when 2028 arrives.
+              A private ritual for the turn of the year. Encrypt a message with your own
+              passphrase, anchor the ciphertext on Base Sepolia, and decrypt it when 2028
+              arrives.
             </p>
             <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-[11px] text-slate-400">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" aria-hidden="true" />
@@ -74,10 +77,13 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col gap-3 border-t border-white/[0.06] pt-6 text-[11px] leading-relaxed text-slate-600 lg:flex-row lg:items-center lg:justify-between">
-          <p>New Year Time Capsule · Testnet project · No real funds are at risk.</p>
+          <p>
+            New Year Time Capsule · Testnet project · No real funds · No passphrase recovery.
+          </p>
           <p className="inline-flex items-start gap-1.5">
             <InfoIcon className="mt-px h-3.5 w-3.5 shrink-0" />
-            On-chain data is public. Locked messages are hidden in this interface, not encrypted.
+            Messages are encrypted client-side. Names, unlock times, stakes, and wallet
+            addresses are public on-chain.
           </p>
         </div>
       </div>

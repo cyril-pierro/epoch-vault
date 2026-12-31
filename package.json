@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "A decentralized New Year's time capsule dApp on Base Sepolia.",
+  "description": "A private encrypted New Year time capsule dApp on Base Sepolia.",
   "engines": {
     "node": ">=22.0.0"
   },

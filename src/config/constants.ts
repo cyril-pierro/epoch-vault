@@ -21,23 +21,23 @@ export const MAX_PASSPHRASE_LENGTH = 128;
 export const FAUCET_LINKS = [
   {
     label: 'Coinbase Developer Platform',
-    url: 'https://portal.cdp.coinbase.com/products/faucet',
-    note: 'Sign in with Coinbase and request Base Sepolia ETH.',
-  },
-  {
-    label: 'Chainstack',
-    url: 'https://faucet.chainstack.com/base-sepolia-faucet',
-    note: 'Free Base Sepolia faucet with a short cooldown.',
+    url: 'https://portal.cdp.coinbase.com/onchain-tools/faucet',
+    note: 'Sign in to claim 0.0001 ETH per request on Base Sepolia.',
   },
   {
     label: 'thirdweb',
     url: 'https://thirdweb.com/base-sepolia-testnet',
-    note: 'Connect a wallet and claim test ETH from the faucet.',
+    note: 'Connect a wallet and claim 0.01 ETH per day.',
   },
   {
     label: 'Alchemy',
     url: 'https://www.alchemy.com/faucets/base-sepolia',
-    note: 'Daily Base Sepolia ETH for Alchemy accounts.',
+    note: '0.1 ETH every 24 hours. The wallet needs mainnet activity and a low testnet balance.',
+  },
+  {
+    label: 'QuickNode',
+    url: 'https://faucet.quicknode.com/base/sepolia',
+    note: 'One claim every 12 hours. The wallet needs a small Ethereum mainnet balance.',
   },
 ] as const;
 

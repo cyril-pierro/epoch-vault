@@ -13,8 +13,10 @@ The smart contract is Remix-ready, and the frontend is a React + Vite + Tailwind
 - **Capsule creation** with a name, message, passphrase + confirmation, local-time unlock picker, optional ETH stake, and a built-in **Test 1-Minute Lock**.
 - **Encrypted capsule dashboard** showing every capsule owned by the connected wallet. Names remain visible; ciphertext stays unreadable until the capsule is opened and decrypted locally.
 - **Two-step reveal**: open the capsule on-chain after its unlock time (returning any stake), then enter the passphrase to decrypt the message in the browser. Decrypted messages live in tab memory only.
-- **Calendar reminders**: download an `.ics` event for any locked capsule. It contains only public capsule details, never the message, ciphertext, or passphrase.
-- **No backend, no account, no owner.** Capsules are stored and enforced entirely by the contract and your browser.
+- **Calendar reminders now, email later**: download an `.ics` event for any locked capsule. It contains only public capsule details, never the message, ciphertext, or passphrase. Email reminders are intentionally not implemented yet, so no email address is collected.
+- **Faucet onboarding**: a test ETH panel shows your Base Sepolia balance when connected, lets you copy your wallet address, and links to external faucets for gas and optional stakes.
+- **Privacy FAQ in the app**: explains what stays private, what is public on-chain, how the encryption works, and why the passphrase cannot be recovered.
+- **No backend, no account, no owner, no gas sponsor.** Capsules are stored and enforced by the contract and your browser. You pay Base Sepolia gas from your own testnet wallet; gasless transactions and email reminders are future work.
 
 ## Privacy and safety
 
@@ -127,11 +129,14 @@ Typical flow:
 
 1. Click **Connect Wallet** and choose MetaMask or Coinbase Wallet.
 2. Approve the switch to Base Sepolia if prompted. If you reject it, use the network banner or form button to switch manually.
-3. In **Create a capsule**, enter a name and message, create and confirm a passphrase (at least 12 characters), optionally click a quick stake amount, and either keep the default unlock date or click **Test 1-Minute Lock**.
-4. Click **Encrypt & seal my capsule** and confirm the transaction. Encryption runs locally first; the wallet receives only the encrypted envelope. The default picker value is January 1, 2028 at `00:00:00` in your device's local timezone; the form displays both local and UTC previews.
-5. Find the capsule in **My capsules**. While locked, the card counts down and can export an `.ics` unlock reminder. Once the unlock time passes, click **Open capsule** (and claim any stake) and confirm in your wallet.
-6. After the open transaction confirms, enter the capsule passphrase in the card and click **Decrypt message**. The plaintext appears in your browser only. Use **Hide** to remove that plaintext from the card, or **Lock passphrases** to clear the remembered passphrase and all decrypted messages.
-7. For a quick test, use **Test 1-Minute Lock** and keep the tab open. After about a minute, open the capsule on-chain and decrypt it with the passphrase remembered for this tab.
+3. If your wallet is empty, use the **Test ETH** panel to check your Base Sepolia balance, copy your address, and open a faucet before creating a capsule.
+4. In **Create a capsule**, enter a name and message, create and confirm a passphrase (at least 12 characters), optionally click a quick stake amount, and either keep the default unlock date or click **Test 1-Minute Lock**.
+5. Click **Encrypt & seal my capsule** and confirm the transaction. Encryption runs locally first; the wallet receives only the encrypted envelope. The default picker value is January 1, 2028 at `00:00:00` in your device's local timezone; the form displays both local and UTC previews.
+6. Find the capsule in **My capsules**. While locked, the card counts down and can export an `.ics` unlock reminder. Once the unlock time passes, click **Open capsule** (and claim any stake) and confirm in your wallet.
+7. After the open transaction confirms, enter the capsule passphrase in the card and click **Decrypt message**. The plaintext appears in your browser only. Use **Hide** to remove that plaintext from the card, or **Lock passphrases** to clear the remembered passphrase and all decrypted messages.
+8. For a quick test, use **Test 1-Minute Lock** and keep the tab open. After about a minute, open the capsule on-chain and decrypt it with the passphrase remembered for this tab.
+
+The **Privacy & FAQ** section below the dashboard explains the full trust model and limitations.
 
 If decryption fails, the passphrase does not match the capsule or the bound metadata changed. There is no recovery for a lost passphrase.
 
@@ -143,6 +148,21 @@ npm run preview
 ```
 
 The production site is written to `dist/`. Vite environment variables are embedded at build time, so set `VITE_CONTRACT_ADDRESS` and the optional RPC URL in the host's build environment before building. Because encryption uses WebAssembly, hosts must serve the generated assets without blocking WebAssembly compilation.
+
+### Deploy to Vercel
+
+The repository includes [`vercel.json`](vercel.json) with the Vite build settings, long-lived cache headers for hashed assets, security headers, and a Content-Security-Policy that allows WebAssembly (`'wasm-unsafe-eval'`) while keeping scripts self-hosted.
+
+1. Push the repository to GitHub, then import it in Vercel as a Vite project. `vercel.json` provides the install, build, and output settings automatically.
+2. Add environment variables in Vercel for Production and Preview:
+   - `VITE_CONTRACT_ADDRESS`: the current encrypted `NewYearTimeCapsule` deployment on Base Sepolia.
+   - `VITE_BASE_SEPOLIA_RPC_URL` (optional): a dedicated Base Sepolia RPC endpoint.
+3. Deploy. After deployment, open the site and create a test capsule with **Test 1-Minute Lock** to verify the wallet connection, contract address, and WebAssembly encryption on the hosted domain.
+4. Optional: connect a custom domain in Vercel. Social metadata and the 1200×630 preview image are in `index.html` and `public/og-image.png`; if a scraper requires absolute URLs, update the `og:image` and `twitter:image` tags to your final domain.
+
+A GitHub Actions workflow at [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs `npm ci` and `npm run check` on pushes and pull requests.
+
+If a wallet popup or relay is blocked by your browser, verify the CSP in `vercel.json` still allows the connector you use; the injected MetaMask flow only needs the self-hosted app and Base Sepolia RPC.
 
 ## Contract reference
 
@@ -219,9 +239,14 @@ src/hooks/                          Wallet network guard, live clock, capsule qu
 src/lib/capsuleCrypto.ts            Argon2id + AES-256-GCM envelope encrypt/decrypt
 src/lib/calendar.ts                 .ics unlock reminder export
 src/lib/                            Time, formatting, validation, and error helpers
-src/components/                     Form, dashboard, cards, wallet modal, hero, countdown
+src/components/                     Form, dashboard, cards, faucet panel, privacy FAQ, wallet modal, hero
 src/App.tsx                         Page composition
 public/favicon.svg                  App icon
+public/og-image.svg                 Social preview source at 1200×630
+public/og-image.png                 Rasterized social preview used by metadata
+index.html                          Title, description, Open Graph and Twitter metadata
+vercel.json                         Vercel build, cache, security, and CSP headers
+.github/workflows/ci.yml            GitHub Actions check workflow
 .env.example                        Required and optional frontend variables
 hardhat.config.cjs                  Local contract compile/test configuration
 ```

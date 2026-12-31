@@ -13,6 +13,8 @@ const NAV_LINKS = [
   { href: '#create', label: 'Create' },
   { href: '#how-it-works', label: 'How it works' },
   { href: '#capsules', label: 'My Capsules' },
+  { href: '#faucet', label: 'Faucet' },
+  { href: '#privacy', label: 'Privacy' },
 ];
 
 export function Header({ isWrongNetwork, onConnect }: HeaderProps) {
@@ -25,7 +27,7 @@ export function Header({ isWrongNetwork, onConnect }: HeaderProps) {
         <Brand />
 
         <nav
-          className="hidden items-center gap-7 text-sm font-medium text-slate-300 md:flex"
+          className="hidden items-center gap-5 text-[13px] font-medium text-slate-300 lg:flex"
           aria-label="Primary navigation"
         >
           {NAV_LINKS.map((link) => (

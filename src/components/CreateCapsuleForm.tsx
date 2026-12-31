@@ -592,8 +592,9 @@ export function CreateCapsuleForm({ onRequestConnect }: CreateCapsuleFormProps) 
 
               {demoMode && (
                 <p className="mt-1.5 text-[11px] leading-relaxed text-amber-200/70">
-                  Unlocks {DEMO_LOCK_SECONDS} seconds after you clicked the test button. Seal it
-                  promptly and keep the tab open to watch it unlock.
+                  Unlocks {DEMO_LOCK_SECONDS} seconds after you clicked the test button.
+                  Encrypt and seal promptly, then keep the tab open to watch it unlock and
+                  decrypt.
                 </p>
               )}
 

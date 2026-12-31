@@ -4,10 +4,12 @@ import { ConfigBanner, NetworkBanner } from './components/Banners';
 import { CapsuleDashboard } from './components/CapsuleDashboard';
 import { ConnectWalletModal } from './components/ConnectWalletModal';
 import { CreateCapsuleForm } from './components/CreateCapsuleForm';
+import { FaucetPanel } from './components/FaucetPanel';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { HowItWorks } from './components/HowItWorks';
+import { PrivacyFaqSection } from './components/PrivacyFaqSection';
 import { isContractConfigured } from './config/contract';
 import { useEnsureBaseSepolia } from './hooks/useEnsureBaseSepolia';
 
@@ -54,8 +56,9 @@ export default function App() {
                 Create a capsule
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-slate-400 sm:text-[15px]">
-                Set the name, write the message, and choose the exact moment it unlocks. Try
-                the one-minute test lock to watch the whole flow before committing to 2028.
+                Write a private message, choose a passphrase, and pick the exact moment it
+                unlocks. Encryption happens in this browser before anything reaches the chain.
+                Try the one-minute test lock to watch the whole flow.
               </p>
             </div>
 
@@ -67,12 +70,16 @@ export default function App() {
             </div>
           </section>
 
+          <FaucetPanel onRequestConnect={openWalletModal} />
+
           <CapsuleDashboard
             onRequestConnect={openWalletModal}
             isWrongNetwork={isWrongNetwork}
             isSwitchingNetwork={isSwitching}
             onSwitchNetwork={switchToBaseSepolia}
           />
+
+          <PrivacyFaqSection />
         </main>
 
         <Footer />

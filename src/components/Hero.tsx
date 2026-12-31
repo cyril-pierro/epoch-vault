@@ -2,6 +2,7 @@ import { NewYearCountdown } from './Countdown';
 import {
   ArrowRightIcon,
   FireworkBurst,
+  KeyIcon,
   LockIcon,
   ShieldCheckIcon,
   EthereumIcon,
@@ -9,7 +10,8 @@ import {
 
 const TRUST_POINTS = [
   { icon: ShieldCheckIcon, label: 'Non-custodial' },
-  { icon: LockIcon, label: 'Only you can open it' },
+  { icon: LockIcon, label: 'Encrypted in your browser' },
+  { icon: KeyIcon, label: 'Creator-only open' },
   { icon: EthereumIcon, label: 'Stake returned on unlock' },
 ];
 
@@ -31,13 +33,14 @@ export function Hero() {
           </div>
 
           <h1 className="mt-6 font-display text-[2.6rem] font-semibold leading-[1.04] tracking-[-0.045em] text-white sm:text-6xl lg:text-[4.15rem]">
-            Seal a message
+            Seal a private message
             <span className="mt-1 block text-gradient-hero">to your future self.</span>
           </h1>
 
           <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-slate-300/90 sm:text-lg">
-            Write down the goal, prediction, or promise you want to remember. Lock it
-            on-chain with an optional ETH stake, then open it when the ball drops in 2028.
+            Write down the goal, prediction, or promise you want to remember. Encrypt it in
+            your browser with your own passphrase, lock the ciphertext on-chain with an
+            optional testnet ETH stake, and decrypt it when 2028 arrives.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap">

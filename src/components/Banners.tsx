@@ -35,7 +35,8 @@ export function NetworkBanner({ isSwitching, error, onSwitch }: NetworkBannerPro
           <AlertTriangleIcon className="mt-0.5 h-4 w-4 shrink-0 text-amber-200" />
           <p className="text-[13px] leading-relaxed text-amber-50/90">
             <span className="font-semibold text-amber-100">Wrong network.</span> This app runs
-            on Base Sepolia (Chain ID 84532). Switch networks to create or open capsules.
+            on Base Sepolia (Chain ID 84532). Switch networks to create, open, or decrypt
+            capsules.
           </p>
         </div>
         <button

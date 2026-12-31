@@ -3,21 +3,21 @@ import { ClockIcon, InfoIcon, LockIcon, SparklesIcon } from './Icons';
 const STEPS = [
   {
     number: '01',
-    title: 'Write it down',
+    title: 'Write & encrypt',
     description:
-      'Name your capsule, write the message you want to revisit, and choose the exact moment it should unlock.',
+      'Name your capsule, write your message, and choose a passphrase. The message is encrypted in your browser before it leaves your device.',
   },
   {
     number: '02',
     title: 'Seal it on-chain',
     description:
-      'Sign one transaction on Base Sepolia. Add an optional ETH stake as a commitment device — or keep it stake-free.',
+      'Sign one transaction on Base Sepolia. Only the ciphertext and public metadata are stored. Add an optional ETH stake as a commitment device — or keep it stake-free.',
   },
   {
     number: '03',
-    title: 'Open it in 2028',
+    title: 'Open & decrypt in 2028',
     description:
-      'When the unlock time arrives, your capsule card lights up. Open it to reveal the message and claim your stake back.',
+      'At the unlock time, open the capsule on-chain to recover any stake, then enter the passphrase to decrypt the message locally.',
   },
 ];
 
@@ -41,7 +41,7 @@ export function HowItWorks() {
           Three steps to the future
         </h3>
         <p className="mt-2 text-sm leading-relaxed text-slate-400">
-          No accounts, no custodian, no middleman. Just your wallet, a message, and time.
+          No accounts, no custodian, no middleman. Just your wallet, a passphrase, and time.
         </p>
 
         <ol className="mt-7 space-y-5">
@@ -67,7 +67,9 @@ export function HowItWorks() {
           </div>
           <div>
             <LockIcon className="mx-auto h-4 w-4 text-fuchsia-200/80" />
-            <p className="mt-1.5 text-[11px] font-medium text-slate-300">Creator-only open</p>
+            <p className="mt-1.5 text-[11px] font-medium text-slate-300">
+              Encrypted client-side
+            </p>
           </div>
           <div>
             <SparklesIcon className="mx-auto h-4 w-4 text-fuchsia-200/80" />
@@ -78,9 +80,10 @@ export function HowItWorks() {
         <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-amber-200/[0.14] bg-amber-200/[0.045] px-4 py-3.5">
           <InfoIcon className="mt-0.5 h-4 w-4 shrink-0 text-amber-200/85" />
           <p className="text-xs leading-relaxed text-amber-50/70">
-            <span className="font-semibold text-amber-100/90">Good to know:</span> a blockchain
-            is a public ledger. Locked messages are hidden in this interface, not encrypted.
-            Never store passwords, seed phrases, or private keys.
+            <span className="font-semibold text-amber-100/90">Good to know:</span> your
+            message is encrypted in this browser, but the capsule name, wallet address,
+            unlock time, stake, and open status are public on-chain. There is no passphrase
+            recovery. Never store passwords, seed phrases, or private keys.
           </p>
         </div>
       </div>
