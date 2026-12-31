@@ -71,7 +71,7 @@ export function FaucetPanel({ onRequestConnect }: FaucetPanelProps) {
   }
 
   return (
-    <section id="faucet" className="container-page scroll-mt-24 pb-10 sm:pb-14">
+    <section id="faucet" className="container-page scroll-mt-24 pb-16 sm:pb-20">
       <div className="glass-panel overflow-hidden p-5 sm:p-7">
         <div
           className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-amber-300/10 blur-3xl"

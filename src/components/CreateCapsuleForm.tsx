@@ -303,6 +303,13 @@ export function CreateCapsuleForm({ onRequestConnect }: CreateCapsuleFormProps) 
               Your capsule name stays visible in your dashboard. Your message is encrypted
               in this browser before the ciphertext is stored on-chain.
             </p>
+            <a
+              href="#faucet"
+              className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-fuchsia-200 underline decoration-fuchsia-300/40 underline-offset-4 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-300/80"
+            >
+              Need Base Sepolia test ETH?
+              <ArrowRightIcon className="h-3 w-3" />
+            </a>
           </div>
           <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-fuchsia-300/20 bg-gradient-to-br from-fuchsia-400/15 to-violet-500/10 text-fuchsia-100 sm:inline-flex">
             <CapsuleIcon className="h-5 w-5" />

@@ -70,14 +70,14 @@ export default function App() {
             </div>
           </section>
 
-          <FaucetPanel onRequestConnect={openWalletModal} />
-
           <CapsuleDashboard
             onRequestConnect={openWalletModal}
             isWrongNetwork={isWrongNetwork}
             isSwitchingNetwork={isSwitching}
             onSwitchNetwork={switchToBaseSepolia}
           />
+
+          <FaucetPanel onRequestConnect={openWalletModal} />
 
           <PrivacyFaqSection />
         </main>

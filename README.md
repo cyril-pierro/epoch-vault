@@ -9,6 +9,7 @@ The smart contract is Remix-ready, and the frontend is a React + Vite + Tailwind
 - **Client-side encryption**: messages are encrypted with Argon2id (via `hash-wasm`) and AES-256-GCM (WebCrypto) before any wallet transaction is built.
 - **One-click wallet connection** with MetaMask (or any injected browser wallet) and Coinbase Wallet.
 - **Automatic Base Sepolia switching** with a manual fallback banner if the wallet prompt is rejected.
+- **Task-first navigation**: sticky header links to Create, My capsules, Test ETH, How it works, and Privacy, with a mobile menu on smaller screens.
 - **Live countdown** to New Year's Day 2027 at `00:00:00 UTC`.
 - **Capsule creation** with a name, message, passphrase + confirmation, local-time unlock picker, optional ETH stake, and a built-in **Test 1-Minute Lock**.
 - **Encrypted capsule dashboard** showing every capsule owned by the connected wallet. Names remain visible; ciphertext stays unreadable until the capsule is opened and decrypted locally.
@@ -129,14 +130,14 @@ Typical flow:
 
 1. Click **Connect Wallet** and choose MetaMask or Coinbase Wallet.
 2. Approve the switch to Base Sepolia if prompted. If you reject it, use the network banner or form button to switch manually.
-3. If your wallet is empty, use the **Test ETH** panel to check your Base Sepolia balance, copy your address, and open a faucet before creating a capsule.
+3. If your wallet is empty, use the **Test ETH** link in the header or create form to check your Base Sepolia balance, copy your address, and open a faucet before creating a capsule.
 4. In **Create a capsule**, enter a name and message, create and confirm a passphrase (at least 12 characters), optionally click a quick stake amount, and either keep the default unlock date or click **Test 1-Minute Lock**.
 5. Click **Encrypt & seal my capsule** and confirm the transaction. Encryption runs locally first; the wallet receives only the encrypted envelope. The default picker value is January 1, 2027 at `00:00:00` in your device's local timezone; the form displays both local and UTC previews.
 6. Find the capsule in **My capsules**. While locked, the card counts down and can export an `.ics` unlock reminder. Once the unlock time passes, click **Open capsule** (and claim any stake) and confirm in your wallet.
 7. After the open transaction confirms, enter the capsule passphrase in the card and click **Decrypt message**. The plaintext appears in your browser only. Use **Hide** to remove that plaintext from the card, or **Lock passphrases** to clear the remembered passphrase and all decrypted messages.
 8. For a quick test, use **Test 1-Minute Lock** and keep the tab open. After about a minute, open the capsule on-chain and decrypt it with the passphrase remembered for this tab.
 
-The **Privacy & FAQ** section below the dashboard explains the full trust model and limitations.
+**My capsules** now sits directly below the create form so new capsules appear in the next section. The **Test ETH** panel and **Privacy & FAQ** follow as supporting sections.
 
 If decryption fails, the passphrase does not match the capsule or the bound metadata changed. There is no recovery for a lost passphrase.
 

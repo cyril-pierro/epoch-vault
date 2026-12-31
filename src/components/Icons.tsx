@@ -145,6 +145,14 @@ export function XIcon(props: IconProps) {
   );
 }
 
+export function MenuIcon(props: IconProps) {
+  return (
+    <svg {...strokeProps} {...props}>
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </svg>
+  );
+}
+
 export function SpinnerIcon({ className = '', ...props }: IconProps) {
   return (
     <svg {...strokeProps} {...props} className={`animate-spin ${className}`}>
